@@ -1,0 +1,167 @@
+package br.com.comprovantesistem.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import br.com.comprovantesistem.data.local.entity.ClienteEntity
+import br.com.comprovantesistem.data.local.entity.ComprovanteEntity
+import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
+import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
+import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
+import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
+import br.com.comprovantesistem.data.local.entity.ProdutoEntity
+import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
+import br.com.comprovantesistem.data.local.entity.SaldoVenda
+import br.com.comprovantesistem.data.local.entity.VencimentoEntity
+import br.com.comprovantesistem.data.local.entity.VendaEntity
+import kotlinx.coroutines.flow.Flow
+
+// Regra: não há métodos de exclusão para dados financeiros. Correções são feitas por estorno/ajuste.
+
+@Dao
+interface LojaPerfilDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(perfil: LojaPerfilEntity)
+
+    /** Vale o registro de maior versão (cada alteração insere uma nova linha). */
+    @Query("SELECT * FROM loja_perfil ORDER BY versao DESC LIMIT 1")
+    fun atual(): Flow<LojaPerfilEntity?>
+
+    @Query("SELECT * FROM loja_perfil ORDER BY versao DESC")
+    suspend fun historico(): List<LojaPerfilEntity>
+}
+
+@Dao
+interface ClienteDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(cliente: ClienteEntity)
+
+    @Update
+    suspend fun atualizar(cliente: ClienteEntity)
+
+    @Query("SELECT * FROM cliente WHERE id = :id")
+    suspend fun obter(id: String): ClienteEntity?
+
+    @Query("SELECT * FROM cliente WHERE ativo = 1 ORDER BY nome COLLATE NOCASE")
+    fun listarAtivos(): Flow<List<ClienteEntity>>
+
+    @Query(
+        "SELECT * FROM cliente WHERE (nome LIKE '%' || :termo || '%' OR telefone LIKE '%' || :termo || '%') " +
+            "ORDER BY nome COLLATE NOCASE",
+    )
+    fun buscar(termo: String): Flow<List<ClienteEntity>>
+
+    /** Para o alerta de possível duplicidade (sem bloqueio). */
+    @Query("SELECT * FROM cliente WHERE telefone = :telefone")
+    suspend fun porTelefone(telefone: String): List<ClienteEntity>
+}
+
+@Dao
+interface ProdutoDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(produto: ProdutoEntity)
+
+    @Update
+    suspend fun atualizar(produto: ProdutoEntity)
+
+    @Query("SELECT * FROM produto WHERE id = :id")
+    suspend fun obter(id: String): ProdutoEntity?
+
+    @Query("SELECT * FROM produto WHERE ativo = 1 ORDER BY nome COLLATE NOCASE")
+    fun listarAtivos(): Flow<List<ProdutoEntity>>
+
+    @Query(
+        "SELECT * FROM produto WHERE (nome LIKE '%' || :termo || '%' OR codigo LIKE '%' || :termo || '%') " +
+            "ORDER BY nome COLLATE NOCASE",
+    )
+    fun buscar(termo: String): Flow<List<ProdutoEntity>>
+}
+
+@Dao
+interface FormaPagamentoDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(forma: FormaPagamentoEntity)
+
+    @Update
+    suspend fun atualizar(forma: FormaPagamentoEntity)
+
+    @Query("SELECT * FROM forma_pagamento ORDER BY padrao DESC, nome COLLATE NOCASE")
+    fun listarTodas(): Flow<List<FormaPagamentoEntity>>
+
+    @Query("SELECT * FROM forma_pagamento WHERE ativa = 1 ORDER BY padrao DESC, nome COLLATE NOCASE")
+    fun listarAtivas(): Flow<List<FormaPagamentoEntity>>
+
+    @Query("SELECT COUNT(*) FROM forma_pagamento")
+    suspend fun contar(): Int
+}
+
+@Dao
+interface VendaDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(venda: VendaEntity)
+
+    @Update
+    suspend fun atualizar(venda: VendaEntity)
+
+    @Query("SELECT * FROM venda WHERE id = :id")
+    suspend fun obter(id: String): VendaEntity?
+
+    @Query("SELECT * FROM venda WHERE cliente_id = :clienteId ORDER BY data_venda DESC, criado_em DESC")
+    fun listarPorCliente(clienteId: String): Flow<List<VendaEntity>>
+
+    @Query("SELECT * FROM venda WHERE status <> 'rascunho' ORDER BY data_venda DESC, criado_em DESC")
+    fun listarFinalizadas(): Flow<List<VendaEntity>>
+
+    @Query("SELECT * FROM v_saldo_venda WHERE venda_id = :vendaId")
+    suspend fun saldo(vendaId: String): SaldoVenda?
+}
+
+@Dao
+interface ItemVendaDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirTodos(itens: List<ItemVendaEntity>)
+
+    @Query("SELECT * FROM item_venda WHERE venda_id = :vendaId")
+    suspend fun porVenda(vendaId: String): List<ItemVendaEntity>
+}
+
+@Dao
+interface VencimentoDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirTodos(vencimentos: List<VencimentoEntity>)
+
+    @Query("SELECT * FROM vencimento WHERE venda_id = :vendaId ORDER BY numero_parcela")
+    suspend fun porVenda(vendaId: String): List<VencimentoEntity>
+
+    @Query("SELECT * FROM vencimento WHERE data_prevista <= :ate ORDER BY data_prevista")
+    suspend fun ate(ate: String): List<VencimentoEntity>
+}
+
+@Dao
+interface RecebimentoDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(recebimento: RecebimentoEntity)
+
+    @Query("SELECT * FROM recebimento WHERE venda_id = :vendaId ORDER BY data_efetiva, criado_em")
+    suspend fun porVenda(vendaId: String): List<RecebimentoEntity>
+}
+
+@Dao
+interface EstornoAjusteDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(estornoAjuste: EstornoAjusteEntity)
+
+    @Query("SELECT * FROM estorno_ajuste WHERE venda_id = :vendaId ORDER BY data_operacao, criado_em")
+    suspend fun porVenda(vendaId: String): List<EstornoAjusteEntity>
+}
+
+@Dao
+interface ComprovanteDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(comprovante: ComprovanteEntity)
+
+    @Query("SELECT * FROM comprovante WHERE venda_id = :vendaId ORDER BY gerado_em DESC")
+    suspend fun porVenda(vendaId: String): List<ComprovanteEntity>
+}
