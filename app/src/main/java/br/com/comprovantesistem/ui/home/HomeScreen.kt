@@ -1,0 +1,32 @@
+package br.com.comprovantesistem.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import br.com.comprovantesistem.ui.componentes.Tela
+
+@Composable
+fun HomeScreen(
+    onClientes: () -> Unit,
+    onProdutos: () -> Unit,
+    onFormas: () -> Unit,
+    onLoja: () -> Unit,
+) {
+    Tela("Comprovante Sistem") { padding ->
+        Column(
+            modifier = Modifier.padding(padding).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Button(onClick = onClientes, modifier = Modifier.fillMaxWidth()) { Text("Clientes") }
+            Button(onClick = onProdutos, modifier = Modifier.fillMaxWidth()) { Text("Produtos") }
+            Button(onClick = onFormas, modifier = Modifier.fillMaxWidth()) { Text("Formas de pagamento") }
+            Button(onClick = onLoja, modifier = Modifier.fillMaxWidth()) { Text("Perfil da loja") }
+        }
+    }
+}
