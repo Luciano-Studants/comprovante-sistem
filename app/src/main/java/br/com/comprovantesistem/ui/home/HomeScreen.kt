@@ -19,6 +19,7 @@ fun HomeScreen(
     onProdutos: () -> Unit,
     onFormas: () -> Unit,
     onLoja: () -> Unit,
+    onGastos: () -> Unit = {},
     onAtualizacao: () -> Unit = {},
     onBloquear: () -> Unit = {},
 ) {
@@ -29,6 +30,7 @@ fun HomeScreen(
         ) {
             Button(onClick = onVendas, modifier = Modifier.fillMaxWidth()) { Text("Vendas") }
             Button(onClick = onClientes, modifier = Modifier.fillMaxWidth()) { Text("Clientes") }
+            Button(onClick = onGastos, modifier = Modifier.fillMaxWidth()) { Text("Gastos") }
             Button(onClick = onProdutos, modifier = Modifier.fillMaxWidth()) { Text("Produtos") }
             Button(onClick = onFormas, modifier = Modifier.fillMaxWidth()) { Text("Formas de pagamento") }
             Button(onClick = onLoja, modifier = Modifier.fillMaxWidth()) { Text("Perfil da loja") }

@@ -12,6 +12,8 @@ import br.com.comprovantesistem.ui.clientes.ClientesScreen
 import br.com.comprovantesistem.ui.comprovante.ComprovanteScreen
 import br.com.comprovantesistem.ui.formas.FormasPagamentoScreen
 import br.com.comprovantesistem.ui.historico.ClienteHistoricoScreen
+import br.com.comprovantesistem.ui.gastos.GastoFormScreen
+import br.com.comprovantesistem.ui.gastos.GastosScreen
 import br.com.comprovantesistem.ui.home.HomeScreen
 import br.com.comprovantesistem.ui.loja.LojaPerfilScreen
 import br.com.comprovantesistem.ui.produtos.ProdutoFormScreen
@@ -38,6 +40,7 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
                 onProdutos = { nav.navigate("produtos") },
                 onFormas = { nav.navigate("formas") },
                 onLoja = { nav.navigate("loja") },
+                onGastos = { nav.navigate("gastos") },
                 onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
@@ -106,6 +109,8 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
             ProdutoFormScreen(onVoltar = { nav.popBackStack() })
         }
         composable("formas") { FormasPagamentoScreen(onVoltar = { nav.popBackStack() }) }
+        composable("gastos") { GastosScreen(onVoltar = { nav.popBackStack() }, onNovo = { nav.navigate("gastos/form") }) }
+        composable("gastos/form") { GastoFormScreen(onVoltar = { nav.popBackStack() }) }
         composable("atualizacao") { AtualizacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("loja") { LojaPerfilScreen(onVoltar = { nav.popBackStack() }) }
     }
