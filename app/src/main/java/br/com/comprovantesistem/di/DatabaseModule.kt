@@ -10,6 +10,7 @@ import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
 import br.com.comprovantesistem.data.local.dao.FormaPagamentoDao
 import br.com.comprovantesistem.data.local.dao.ItemVendaDao
 import br.com.comprovantesistem.data.local.dao.LojaPerfilDao
+import br.com.comprovantesistem.data.local.dao.MensagemClienteDao
 import br.com.comprovantesistem.data.local.dao.ProdutoDao
 import br.com.comprovantesistem.data.local.dao.RecebimentoDao
 import br.com.comprovantesistem.data.local.dao.VencimentoDao
@@ -42,4 +43,5 @@ object DatabaseModule {
     @Provides fun recebimentoDao(db: AppDatabase): RecebimentoDao = db.recebimentoDao()
     @Provides fun estornoAjusteDao(db: AppDatabase): EstornoAjusteDao = db.estornoAjusteDao()
     @Provides fun comprovanteDao(db: AppDatabase): ComprovanteDao = db.comprovanteDao()
+    @Provides fun mensagemClienteDao(db: AppDatabase): MensagemClienteDao = db.mensagemClienteDao()
 }

@@ -48,6 +48,8 @@ import br.com.comprovantesistem.data.local.entity.Status
 import br.com.comprovantesistem.domain.Datas
 import br.com.comprovantesistem.domain.Dinheiro
 import br.com.comprovantesistem.domain.Numeros
+import br.com.comprovantesistem.ui.comprovante.DialogoMensagem
+import br.com.comprovantesistem.ui.comprovante.rotuloTipoMensagem
 import br.com.comprovantesistem.domain.calculo.SituacaoFinanceira
 import br.com.comprovantesistem.domain.validacao.Telefone
 import br.com.comprovantesistem.ui.componentes.CampoTexto
@@ -444,11 +446,14 @@ private fun rotuloCorrecao(e: EstornoAjusteEntity) = when (e.tipo) {
 @Composable
 fun VendaDetalheScreen(
     onVoltar: () -> Unit,
+    onComprovante: (String) -> Unit = {},
     vm: VendaDetalheViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
     val formas by vm.formas.collectAsStateWithLifecycle()
     var dialogo by remember { mutableStateOf<DialogoDetalhe?>(null) }
+    var mostrarMensagem by remember { mutableStateOf(false) }
+    val registradas by vm.mensagensRegistradas.collectAsStateWithLifecycle()
     var recebimentoParaEstornar by remember { mutableStateOf<RecebimentoEntity?>(null) }
 
     Tela("Detalhe da venda", onVoltar) { padding ->
@@ -521,6 +526,7 @@ fun VendaDetalheScreen(
                                         Text("Estornado: ${Dinheiro.formatar(estornado)}", style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
+                                TextButton(onClick = { vm.emitirPagamento(x.id, onComprovante) }) { Text("Comprovante") }
                                 if (restante > 0) {
                                     TextButton(onClick = { recebimentoParaEstornar = x }) { Text("Estornar") }
                                 }
@@ -536,6 +542,21 @@ fun VendaDetalheScreen(
                         }
                     }
                     v.observacoes?.let { Text("Observações: $it") }
+
+                    HorizontalDivider()
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { vm.emitirVenda(onComprovante) }) { Text("Comprovante de venda") }
+                        OutlinedButton(onClick = { mostrarMensagem = true }) { Text("Mensagem ao cliente") }
+                    }
+                    if (registradas.isNotEmpty()) {
+                        Text("Mensagens preparadas", style = MaterialTheme.typography.titleSmall)
+                        registradas.forEach { m ->
+                            Text(
+                                "${rotuloTipoMensagem(m.tipo)} — ${if (m.estado == "compartilhada") "compartilhada" else "preparada"}",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
 
                     if (v.status == Status.ATIVA || v.status == Status.CONCLUIDA) {
                         HorizontalDivider()
@@ -556,6 +577,14 @@ fun VendaDetalheScreen(
             DialogoDetalhe.Ajuste -> DialogoAjuste(e.processando, vm::ajustar) { dialogo = null }
             DialogoDetalhe.Cancelar -> DialogoCancelamento(e.processando, vm::cancelar) { dialogo = null }
             null -> Unit
+        }
+        if (mostrarMensagem) {
+            DialogoMensagem(
+                sugerir = vm::sugerirMensagem,
+                telefone = vm.telefoneCliente(),
+                registrar = vm::registrarMensagem,
+                aoFechar = { mostrarMensagem = false },
+            )
         }
         recebimentoParaEstornar?.let { rec ->
             val estornado = e.detalhe?.estornadoPorRecebimento?.get(rec.id) ?: 0L

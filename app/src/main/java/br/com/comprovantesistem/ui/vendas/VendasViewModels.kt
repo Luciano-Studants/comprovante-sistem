@@ -10,7 +10,16 @@ import br.com.comprovantesistem.data.local.entity.ProdutoEntity
 import br.com.comprovantesistem.data.local.entity.Status
 import br.com.comprovantesistem.data.local.entity.TipoDesconto
 import br.com.comprovantesistem.data.local.entity.VendaListagem
+import br.com.comprovantesistem.data.local.dao.LojaPerfilDao
+import br.com.comprovantesistem.data.local.entity.EstadoMensagem
 import br.com.comprovantesistem.data.repository.ClienteRepository
+import br.com.comprovantesistem.data.repository.ComprovanteRepository
+import br.com.comprovantesistem.data.repository.MensagemRepository
+import br.com.comprovantesistem.data.repository.ResultadoEmissao
+import br.com.comprovantesistem.domain.mensagens.ContextoMensagem
+import br.com.comprovantesistem.domain.mensagens.MensagensCliente
+import br.com.comprovantesistem.domain.mensagens.TipoMensagem
+import kotlinx.coroutines.flow.first
 import br.com.comprovantesistem.data.repository.FormaPagamentoRepository
 import br.com.comprovantesistem.data.repository.OperacaoFinanceiraRepository
 import br.com.comprovantesistem.data.repository.ResultadoOperacao
@@ -237,9 +246,65 @@ class VendaDetalheViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repo: VendaRepository,
     private val operacoes: OperacaoFinanceiraRepository,
+    private val comprovantes: ComprovanteRepository,
+    private val mensagens: MensagemRepository,
+    private val perfilDao: LojaPerfilDao,
     formasRepo: FormaPagamentoRepository,
 ) : ViewModel() {
     private val id: String = checkNotNull(savedStateHandle.get<String>("id"))
+
+    val mensagensRegistradas = mensagens.porVenda(id)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Emite (ou reaproveita) o comprovante de venda; [aoPronto] recebe o id do comprovante. */
+    fun emitirVenda(aoPronto: (String) -> Unit) = emitir(aoPronto) { comprovantes.emitirVenda(id) }
+
+    fun emitirPagamento(recebimentoId: String, aoPronto: (String) -> Unit) =
+        emitir(aoPronto) { comprovantes.emitirPagamento(id, recebimentoId) }
+
+    private fun emitir(aoPronto: (String) -> Unit, acao: suspend () -> ResultadoEmissao) {
+        viewModelScope.launch {
+            when (val r = acao()) {
+                is ResultadoEmissao.Sucesso -> aoPronto(r.comprovanteId)
+                is ResultadoEmissao.Invalido -> _estado.update { it.copy(mensagem = r.mensagem) }
+            }
+        }
+    }
+
+    /** Texto sugerido para o cliente, a partir da situação atual da venda. */
+    suspend fun sugerirMensagem(tipo: TipoMensagem): String {
+        val d = _estado.value.detalhe ?: return ""
+        val loja = perfilDao.atual().first()?.nome ?: "nossa loja"
+        val cancelada = d.venda.status == Status.CANCELADA
+        val r = d.resumo
+        return MensagensCliente.gerar(
+            tipo,
+            ContextoMensagem(
+                lojaNome = loja,
+                clienteNome = d.cliente?.nome ?: "",
+                vendaNumero = d.venda.numeroOficial?.toString() ?: d.venda.numeroLocal,
+                totalCent = d.venda.totalCent,
+                recebidoCent = r.recebidoLiquidoCent,
+                saldoCent = if (cancelada) 0L else r.saldoCent,
+                proximoVencimento = r.proximoVencimento,
+                vencidoCent = r.vencidoCent,
+                parcelasAtrasadas = r.vencimentosAtrasados,
+                maiorAtrasoDias = r.maiorAtrasoDias,
+            ),
+        )
+    }
+
+    fun telefoneCliente(): String? = _estado.value.detalhe?.cliente?.telefone
+
+    fun registrarMensagem(tipo: TipoMensagem, texto: String, compartilhada: Boolean) {
+        val d = _estado.value.detalhe ?: return
+        viewModelScope.launch {
+            mensagens.registrar(
+                d.venda.clienteId, d.venda.id, tipo.name, texto,
+                if (compartilhada) EstadoMensagem.COMPARTILHADA else EstadoMensagem.PREPARADA,
+            )
+        }
+    }
     private val _estado = MutableStateFlow(EstadoDetalhe())
     val estado: StateFlow<EstadoDetalhe> = _estado.asStateFlow()
 

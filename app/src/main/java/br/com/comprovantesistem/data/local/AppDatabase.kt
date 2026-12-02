@@ -9,6 +9,7 @@ import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
 import br.com.comprovantesistem.data.local.dao.FormaPagamentoDao
 import br.com.comprovantesistem.data.local.dao.ItemVendaDao
 import br.com.comprovantesistem.data.local.dao.LojaPerfilDao
+import br.com.comprovantesistem.data.local.dao.MensagemClienteDao
 import br.com.comprovantesistem.data.local.dao.ProdutoDao
 import br.com.comprovantesistem.data.local.dao.RecebimentoDao
 import br.com.comprovantesistem.data.local.dao.VencimentoDao
@@ -19,6 +20,7 @@ import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
+import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
 import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
 import br.com.comprovantesistem.data.local.entity.SaldoVenda
@@ -39,6 +41,7 @@ import java.util.UUID
         RecebimentoEntity::class,
         EstornoAjusteEntity::class,
         ComprovanteEntity::class,
+        MensagemClienteEntity::class,
     ],
     views = [SaldoVenda::class],
     version = 1,
@@ -55,6 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun recebimentoDao(): RecebimentoDao
     abstract fun estornoAjusteDao(): EstornoAjusteDao
     abstract fun comprovanteDao(): ComprovanteDao
+    abstract fun mensagemClienteDao(): MensagemClienteDao
 
     companion object {
         const val NOME = "comprovante.db"

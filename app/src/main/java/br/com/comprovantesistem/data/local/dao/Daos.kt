@@ -11,6 +11,7 @@ import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
+import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
 import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
 import br.com.comprovantesistem.data.local.entity.SaldoVenda
@@ -118,6 +119,10 @@ interface VendaDao {
     @Query("SELECT * FROM venda WHERE status <> 'rascunho' ORDER BY data_venda DESC, criado_em DESC")
     fun listarFinalizadas(): Flow<List<VendaEntity>>
 
+    /** Vendas finalizadas (não rascunho) de um cliente, para o histórico. */
+    @Query("SELECT * FROM venda WHERE cliente_id = :clienteId AND status <> 'rascunho' ORDER BY data_venda DESC, criado_em DESC")
+    suspend fun finalizadasDoCliente(clienteId: String): List<VendaEntity>
+
     @Query("SELECT * FROM v_saldo_venda WHERE venda_id = :vendaId")
     suspend fun saldo(vendaId: String): SaldoVenda?
 
@@ -208,4 +213,16 @@ interface ComprovanteDao {
 
     @Query("SELECT * FROM comprovante WHERE venda_id = :vendaId ORDER BY gerado_em DESC")
     suspend fun porVenda(vendaId: String): List<ComprovanteEntity>
+
+    @Query("SELECT * FROM comprovante WHERE id = :id")
+    suspend fun obter(id: String): ComprovanteEntity?
+}
+
+@Dao
+interface MensagemClienteDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(mensagem: MensagemClienteEntity)
+
+    @Query("SELECT * FROM mensagem_cliente WHERE venda_id = :vendaId ORDER BY criado_em DESC")
+    fun porVenda(vendaId: String): Flow<List<MensagemClienteEntity>>
 }

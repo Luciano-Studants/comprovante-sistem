@@ -8,7 +8,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import br.com.comprovantesistem.ui.clientes.ClienteFormScreen
 import br.com.comprovantesistem.ui.clientes.ClientesScreen
+import br.com.comprovantesistem.ui.comprovante.ComprovanteScreen
 import br.com.comprovantesistem.ui.formas.FormasPagamentoScreen
+import br.com.comprovantesistem.ui.historico.ClienteHistoricoScreen
 import br.com.comprovantesistem.ui.home.HomeScreen
 import br.com.comprovantesistem.ui.loja.LojaPerfilScreen
 import br.com.comprovantesistem.ui.produtos.ProdutoFormScreen
@@ -57,7 +59,25 @@ fun AppNavigation() {
             "vendas/detalhe/{id}",
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
         ) {
-            VendaDetalheScreen(onVoltar = { nav.popBackStack() })
+            VendaDetalheScreen(
+                onVoltar = { nav.popBackStack() },
+                onComprovante = { cid -> nav.navigate("comprovante/$cid") },
+            )
+        }
+        composable(
+            "comprovante/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) {
+            ComprovanteScreen(onVoltar = { nav.popBackStack() })
+        }
+        composable(
+            "clientes/historico/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) {
+            ClienteHistoricoScreen(
+                onVoltar = { nav.popBackStack() },
+                onAbrirVenda = { vid -> nav.navigate("vendas/detalhe/$vid") },
+            )
         }
         composable("clientes") {
             ClientesScreen(
@@ -67,7 +87,10 @@ fun AppNavigation() {
             )
         }
         composable("clientes/form?id={id}", arguments = argId) {
-            ClienteFormScreen(onVoltar = { nav.popBackStack() })
+            ClienteFormScreen(
+                onVoltar = { nav.popBackStack() },
+                onHistorico = { cid -> nav.navigate("clientes/historico/$cid") },
+            )
         }
         composable("produtos") {
             ProdutosScreen(

@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Switch
@@ -73,6 +74,7 @@ fun ClientesScreen(
 @Composable
 fun ClienteFormScreen(
     onVoltar: () -> Unit,
+    onHistorico: (String) -> Unit = {},
     vm: ClienteFormViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -105,6 +107,9 @@ fun ClienteFormScreen(
                 }
             }
             Button(onClick = { vm.salvar() }, modifier = Modifier.fillMaxWidth()) { Text("Salvar") }
+            e.id?.let { cid ->
+                OutlinedButton(onClick = { onHistorico(cid) }, modifier = Modifier.fillMaxWidth()) { Text("Histórico do cliente") }
+            }
         }
     }
 
