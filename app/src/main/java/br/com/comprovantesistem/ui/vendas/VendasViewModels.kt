@@ -4,11 +4,17 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.comprovantesistem.data.local.entity.ClienteEntity
+import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
+import br.com.comprovantesistem.data.local.entity.Sentido
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
 import br.com.comprovantesistem.data.local.entity.Status
 import br.com.comprovantesistem.data.local.entity.TipoDesconto
 import br.com.comprovantesistem.data.local.entity.VendaListagem
 import br.com.comprovantesistem.data.repository.ClienteRepository
+import br.com.comprovantesistem.data.repository.FormaPagamentoRepository
+import br.com.comprovantesistem.data.repository.OperacaoFinanceiraRepository
+import br.com.comprovantesistem.data.repository.ResultadoOperacao
+import br.com.comprovantesistem.data.repository.TipoAjuste
 import br.com.comprovantesistem.data.repository.ProdutoRepository
 import br.com.comprovantesistem.data.repository.ResultadoVenda
 import br.com.comprovantesistem.data.repository.VendaDetalhe
@@ -217,23 +223,93 @@ class VendaFormViewModel @Inject constructor(
     }
 }
 
+enum class OpcaoAjuste { ABATIMENTO, AJUSTE_CREDITO, AJUSTE_DEBITO }
+
 data class EstadoDetalhe(
     val carregando: Boolean = true,
     val detalhe: VendaDetalhe? = null,
+    val mensagem: String? = null,
+    val processando: Boolean = false,
 )
 
 @HiltViewModel
 class VendaDetalheViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repo: VendaRepository,
+    private val operacoes: OperacaoFinanceiraRepository,
+    formasRepo: FormaPagamentoRepository,
 ) : ViewModel() {
     private val id: String = checkNotNull(savedStateHandle.get<String>("id"))
     private val _estado = MutableStateFlow(EstadoDetalhe())
     val estado: StateFlow<EstadoDetalhe> = _estado.asStateFlow()
 
+    val formas: StateFlow<List<FormaPagamentoEntity>> = formasRepo.listarTodas()
+        .map { lista -> lista.filter { it.ativa } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Evita executar a mesma operação duas vezes (toques repetidos). */
+    private var ocupado = false
+
     init {
+        viewModelScope.launch { recarregar() }
+    }
+
+    private suspend fun recarregar() {
+        _estado.update { it.copy(carregando = false, detalhe = repo.detalhe(id)) }
+    }
+
+    /** Executa [operacao]; chama [aoConcluir] com a mensagem de erro, ou null em caso de sucesso. */
+    private fun executar(
+        aoConcluir: (String?) -> Unit,
+        mensagemSucesso: String,
+        operacao: suspend () -> ResultadoOperacao,
+    ) {
+        if (ocupado) return
+        ocupado = true
+        _estado.update { it.copy(processando = true, mensagem = null) }
         viewModelScope.launch {
-            _estado.value = EstadoDetalhe(carregando = false, detalhe = repo.detalhe(id))
+            try {
+                when (val r = operacao()) {
+                    is ResultadoOperacao.Sucesso -> {
+                        recarregar()
+                        _estado.update { it.copy(mensagem = mensagemSucesso) }
+                        aoConcluir(null)
+                    }
+                    is ResultadoOperacao.Invalido -> aoConcluir(r.mensagem)
+                }
+            } finally {
+                ocupado = false
+                _estado.update { it.copy(processando = false) }
+            }
+        }
+    }
+
+    fun receber(valor: String, data: String, formaId: String?, referencia: String, aoConcluir: (String?) -> Unit) {
+        val cent = Dinheiro.paraCentavos(valor) ?: return aoConcluir("Valor inválido (ex.: 150,00).")
+        val dia = Datas.parse(data) ?: return aoConcluir("Data inválida (use DD/MM/AAAA).")
+        if (formaId == null) return aoConcluir("Escolha a forma de pagamento.")
+        executar(aoConcluir, "Recebimento registrado.") {
+            operacoes.registrarRecebimento(id, cent, dia, formaId, referencia)
+        }
+    }
+
+    fun ajustar(opcao: OpcaoAjuste, valor: String, motivo: String, aoConcluir: (String?) -> Unit) {
+        val cent = Dinheiro.paraCentavos(valor) ?: return aoConcluir("Valor inválido (ex.: 20,00).")
+        val tipo = if (opcao == OpcaoAjuste.ABATIMENTO) TipoAjuste.ABATIMENTO else TipoAjuste.AJUSTE
+        val sentido = if (opcao == OpcaoAjuste.AJUSTE_DEBITO) Sentido.DEBITO else Sentido.CREDITO
+        executar(aoConcluir, "Registrado.") {
+            operacoes.registrarAjuste(id, tipo, sentido, cent, motivo, Datas.hoje())
+        }
+    }
+
+    fun cancelar(motivo: String, aoConcluir: (String?) -> Unit) {
+        executar(aoConcluir, "Venda cancelada.") { operacoes.cancelarVenda(id, motivo, Datas.hoje()) }
+    }
+
+    fun estornar(recebimentoId: String, valor: String, motivo: String, aoConcluir: (String?) -> Unit) {
+        val cent = Dinheiro.paraCentavos(valor) ?: return aoConcluir("Valor inválido (ex.: 50,00).")
+        executar(aoConcluir, "Estorno registrado.") {
+            operacoes.estornarRecebimento(recebimentoId, cent, motivo, Datas.hoje())
         }
     }
 }

@@ -96,6 +96,9 @@ interface FormaPagamentoDao {
 
     @Query("SELECT COUNT(*) FROM forma_pagamento")
     suspend fun contar(): Int
+
+    @Query("SELECT * FROM forma_pagamento WHERE id = :id")
+    suspend fun obter(id: String): FormaPagamentoEntity?
 }
 
 @Dao
@@ -126,7 +129,8 @@ interface VendaDao {
                v.status AS status,
                v.total_cent AS totalCent,
                v.data_venda AS dataVenda,
-               (s.total_cent - s.ajustes_liquidos_cent - s.recebido_liquido_cent) AS saldoCent
+               CASE WHEN v.status = 'cancelada' THEN 0
+                    ELSE (s.total_cent - s.ajustes_liquidos_cent - s.recebido_liquido_cent) END AS saldoCent
         FROM venda v
         JOIN cliente c ON c.id = v.cliente_id
         JOIN v_saldo_venda s ON s.venda_id = v.id
@@ -134,6 +138,10 @@ interface VendaDao {
         """,
     )
     fun listagem(): Flow<List<VendaListagem>>
+
+    /** Único UPDATE direto permitido em venda finalizada: mudança de status (ex.: cancelamento). */
+    @Query("UPDATE venda SET status = :status, cancelada_em = :canceladaEm WHERE id = :id")
+    suspend fun atualizarStatus(id: String, status: String, canceladaEm: String?)
 
     /** Só remove vendas em rascunho; venda finalizada nunca é apagada. */
     @Query("DELETE FROM venda WHERE id = :id AND status = 'rascunho'")
@@ -176,6 +184,9 @@ interface RecebimentoDao {
 
     @Query("SELECT * FROM recebimento WHERE venda_id = :vendaId ORDER BY data_efetiva, criado_em")
     suspend fun porVenda(vendaId: String): List<RecebimentoEntity>
+
+    @Query("SELECT * FROM recebimento WHERE id = :id")
+    suspend fun obter(id: String): RecebimentoEntity?
 }
 
 @Dao
@@ -185,6 +196,9 @@ interface EstornoAjusteDao {
 
     @Query("SELECT * FROM estorno_ajuste WHERE venda_id = :vendaId ORDER BY data_operacao, criado_em")
     suspend fun porVenda(vendaId: String): List<EstornoAjusteEntity>
+
+    @Query("SELECT COALESCE(SUM(valor_cent), 0) FROM estorno_ajuste WHERE recebimento_id = :recebimentoId AND tipo = 'estorno_recebimento'")
+    suspend fun totalEstornado(recebimentoId: String): Long
 }
 
 @Dao

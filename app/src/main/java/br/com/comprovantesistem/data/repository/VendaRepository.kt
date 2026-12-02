@@ -3,14 +3,17 @@ package br.com.comprovantesistem.data.repository
 import androidx.room.withTransaction
 import br.com.comprovantesistem.data.local.AppDatabase
 import br.com.comprovantesistem.data.local.dao.ClienteDao
+import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
 import br.com.comprovantesistem.data.local.dao.ItemVendaDao
 import br.com.comprovantesistem.data.local.dao.RecebimentoDao
 import br.com.comprovantesistem.data.local.dao.VencimentoDao
 import br.com.comprovantesistem.data.local.dao.VendaDao
 import br.com.comprovantesistem.data.local.entity.ClienteEntity
+import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
 import br.com.comprovantesistem.data.local.entity.Status
+import br.com.comprovantesistem.data.local.entity.TipoEstorno
 import br.com.comprovantesistem.data.local.entity.TipoDesconto
 import br.com.comprovantesistem.data.local.entity.VencimentoEntity
 import br.com.comprovantesistem.data.local.entity.VendaEntity
@@ -75,6 +78,9 @@ data class VendaDetalhe(
     val itens: List<ItemVendaEntity>,
     val vencimentos: List<VencimentoEntity>,
     val recebimentos: List<RecebimentoEntity>,
+    val estornosEAjustes: List<EstornoAjusteEntity>,
+    /** Total já estornado por recebimento (id -> centavos). */
+    val estornadoPorRecebimento: Map<String, Long>,
     val resumo: ResumoFinanceiro,
 )
 
@@ -85,6 +91,7 @@ class VendaRepository @Inject constructor(
     private val itemDao: ItemVendaDao,
     private val vencimentoDao: VencimentoDao,
     private val recebimentoDao: RecebimentoDao,
+    private val estornoDao: EstornoAjusteDao,
     private val clienteDao: ClienteDao,
     private val dispositivo: DispositivoInfo,
 ) {
@@ -125,12 +132,18 @@ class VendaRepository @Inject constructor(
             },
             hoje = Datas.hoje(),
         )
+        val estornos = estornoDao.porVenda(id)
         return VendaDetalhe(
             venda = c.venda,
             cliente = c.cliente,
             itens = c.itens,
             vencimentos = c.vencimentos,
             recebimentos = recebimentoDao.porVenda(id),
+            estornosEAjustes = estornos,
+            estornadoPorRecebimento = estornos
+                .filter { it.tipo == TipoEstorno.ESTORNO_RECEBIMENTO && it.recebimentoId != null }
+                .groupBy { it.recebimentoId!! }
+                .mapValues { (_, lista) -> lista.sumOf { it.valorCent } },
             resumo = resumo,
         )
     }
