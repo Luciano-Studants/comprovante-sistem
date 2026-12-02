@@ -19,6 +19,7 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 data class LancamentoParaSalvar(
     val categoriaId: String?,
@@ -58,6 +59,15 @@ class GastosRepository @Inject constructor(
     fun emAberto(): Flow<List<LancamentoEntity>> = lancamentoDao.emAberto()
 
     /** Cria as categorias padrão no primeiro uso (idempotente). */
+    /** Soma dos gastos de tipo "fixa" (não cancelados) com competência no mês. */
+    suspend fun fixasDoMes(mes: YearMonth): Long {
+        val (ini, fim) = br.com.comprovantesistem.domain.gastos.CalculoGastos.limitesDoMes(mes)
+        val fixas = categoriaDao.listarTodas().first().filter { it.tipo == TipoGasto.FIXA }.map { it.id }.toSet()
+        return lancamentoDao.doPeriodoUmaVez(ini, fim)
+            .filter { it.categoriaId in fixas && it.situacao != SituacaoLancamento.CANCELADA }
+            .sumOf { it.valorCent }
+    }
+
     suspend fun categoriaPorNome(nome: String): CategoriaGastoEntity? = categoriaDao.porNome(nome)
 
     suspend fun garantirCategoriasPadrao() {

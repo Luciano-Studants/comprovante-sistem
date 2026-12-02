@@ -18,6 +18,7 @@ import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LancamentoEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
 import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
+import br.com.comprovantesistem.data.local.entity.ParametrosPrecificacaoEntity
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
 import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
 import br.com.comprovantesistem.data.local.entity.SaldoVenda
@@ -348,4 +349,13 @@ interface CompraDao {
         """,
     )
     fun itensAtivosDoProduto(produtoId: String): Flow<List<CompraItemEntity>>
+}
+
+@Dao
+interface ParametrosPrecificacaoDao {
+    @Query("SELECT * FROM parametros_precificacao WHERE id = 'loja'")
+    fun atual(): Flow<ParametrosPrecificacaoEntity?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun salvar(parametros: ParametrosPrecificacaoEntity)
 }

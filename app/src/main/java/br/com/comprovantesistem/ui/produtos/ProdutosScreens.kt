@@ -78,6 +78,7 @@ fun ProdutosScreen(
 fun ProdutoFormScreen(
     onVoltar: () -> Unit,
     onCustos: (String) -> Unit = {},
+    onPrecificar: (String) -> Unit = {},
     vm: ProdutoFormViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -109,6 +110,7 @@ fun ProdutoFormScreen(
             Button(onClick = vm::salvar, modifier = Modifier.fillMaxWidth()) { Text("Salvar") }
             e.id?.let { pid ->
                 OutlinedButton(onClick = { onCustos(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Histórico de custos") }
+                OutlinedButton(onClick = { onPrecificar(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Precificar este produto") }
             }
         }
     }
