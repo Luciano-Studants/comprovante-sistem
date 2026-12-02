@@ -1,0 +1,239 @@
+package br.com.comprovantesistem.ui.vendas
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import br.com.comprovantesistem.data.local.entity.ClienteEntity
+import br.com.comprovantesistem.data.local.entity.ProdutoEntity
+import br.com.comprovantesistem.data.local.entity.Status
+import br.com.comprovantesistem.data.local.entity.TipoDesconto
+import br.com.comprovantesistem.data.local.entity.VendaListagem
+import br.com.comprovantesistem.data.repository.ClienteRepository
+import br.com.comprovantesistem.data.repository.ProdutoRepository
+import br.com.comprovantesistem.data.repository.ResultadoVenda
+import br.com.comprovantesistem.data.repository.VendaDetalhe
+import br.com.comprovantesistem.data.repository.VendaRepository
+import br.com.comprovantesistem.domain.Datas
+import br.com.comprovantesistem.domain.Dinheiro
+import br.com.comprovantesistem.domain.Numeros
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class VendasViewModel @Inject constructor(repo: VendaRepository) : ViewModel() {
+    val vendas: StateFlow<List<VendaListagem>> = repo.listagem()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+}
+
+/** Estado da tela além do formulário. */
+data class EstadoTelaVenda(
+    val carregando: Boolean = false,
+    val mensagem: String? = null,
+    val erro: String? = null,
+    val finalizadaId: String? = null,
+    val descartada: Boolean = false,
+)
+
+@HiltViewModel
+class VendaFormViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val repo: VendaRepository,
+    clienteRepo: ClienteRepository,
+    produtoRepo: ProdutoRepository,
+) : ViewModel() {
+
+    private val _form = MutableStateFlow(VendaFormState())
+    val form: StateFlow<VendaFormState> = _form.asStateFlow()
+
+    private val _tela = MutableStateFlow(EstadoTelaVenda())
+    val tela: StateFlow<EstadoTelaVenda> = _tela.asStateFlow()
+
+    val termoCliente = MutableStateFlow("")
+    val termoProduto = MutableStateFlow("")
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val clientes: StateFlow<List<ClienteEntity>> = termoCliente
+        .flatMapLatest { clienteRepo.buscar(it.trim()) }
+        .map { lista -> lista.filter { it.ativo } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val produtos: StateFlow<List<ProdutoEntity>> = termoProduto
+        .flatMapLatest { produtoRepo.buscar(it.trim()) }
+        .map { lista -> lista.filter { it.ativo } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        val id: String? = savedStateHandle["id"]
+        if (id != null) carregarRascunho(id)
+    }
+
+    private fun carregarRascunho(id: String) {
+        viewModelScope.launch {
+            _tela.update { it.copy(carregando = true) }
+            val c = repo.carregar(id)
+            if (c == null || c.venda.status != Status.RASCUNHO) {
+                _tela.update { it.copy(carregando = false, erro = "Rascunho não encontrado ou já finalizado.") }
+                return@launch
+            }
+            val venc = c.vencimentos
+            val umaAVista = venc.size == 1 && venc[0].dataPrevista == c.venda.dataVenda
+            val estado = VendaFormState(
+                id = c.venda.id,
+                cliente = c.cliente,
+                dataVenda = Datas.isoParaTela(c.venda.dataVenda),
+                itens = c.itens.map { i ->
+                    ItemForm(
+                        produtoId = i.produtoId,
+                        descricao = i.descricao,
+                        codigo = i.codigo,
+                        custoUnitCent = i.custoUnitCent,
+                        qtd = Numeros.milliParaCampo(i.qtdMilli),
+                        preco = Dinheiro.paraCampo(i.precoUnitCent),
+                        tipoDesconto = when (i.descontoItemTipo) {
+                            TipoDesconto.PERCENTUAL -> TipoDescontoForm.PERCENTUAL
+                            TipoDesconto.FIXO -> TipoDescontoForm.FIXO
+                            else -> TipoDescontoForm.NENHUM
+                        },
+                        valorDesconto = textoDesconto(i.descontoItemTipo, i.descontoItemValor),
+                    )
+                },
+                descontoGeralTipo = when (c.venda.descontoGeralTipo) {
+                    TipoDesconto.PERCENTUAL -> TipoDescontoForm.PERCENTUAL
+                    TipoDesconto.FIXO -> TipoDescontoForm.FIXO
+                    else -> TipoDescontoForm.NENHUM
+                },
+                descontoGeral = textoDesconto(c.venda.descontoGeralTipo, c.venda.descontoGeralValor),
+                modo = if (venc.isEmpty() || umaAVista) ModoPagamento.A_VISTA else ModoPagamento.PERSONALIZADO,
+                vencimentos = if (venc.isEmpty() || umaAVista) {
+                    emptyList()
+                } else {
+                    venc.map { VencimentoForm(valor = Dinheiro.paraCampo(it.valorCent), data = Datas.isoParaTela(it.dataPrevista)) }
+                },
+                observacoes = c.venda.observacoes.orEmpty(),
+            )
+            _form.value = estado
+            _tela.update { it.copy(carregando = false) }
+        }
+    }
+
+    private fun textoDesconto(tipo: String?, valor: Long?): String = when {
+        valor == null -> ""
+        tipo == TipoDesconto.PERCENTUAL -> Numeros.basisPointsParaCampo(valor)
+        tipo == TipoDesconto.FIXO -> Dinheiro.paraCampo(valor)
+        else -> ""
+    }
+
+    fun alterar(transformar: (VendaFormState) -> VendaFormState) {
+        _form.update(transformar)
+        _tela.update { it.copy(erro = null, mensagem = null) }
+    }
+
+    fun alterarItem(chave: String, transformar: (ItemForm) -> ItemForm) {
+        alterar { f -> f.copy(itens = f.itens.map { if (it.chave == chave) transformar(it) else it }) }
+    }
+
+    fun removerItem(chave: String) {
+        alterar { f -> f.copy(itens = f.itens.filterNot { it.chave == chave }) }
+    }
+
+    fun adicionarProduto(p: ProdutoEntity) {
+        alterar { f ->
+            f.copy(
+                itens = f.itens + ItemForm(
+                    produtoId = p.id,
+                    descricao = p.nome,
+                    codigo = p.codigo,
+                    custoUnitCent = p.custoCent,
+                    preco = Dinheiro.paraCampo(p.precoCent),
+                ),
+            )
+        }
+    }
+
+    /** Devolve a mensagem de erro, ou null se o item avulso foi adicionado. Produto avulso não movimenta estoque. */
+    fun adicionarAvulso(descricao: String, preco: String): String? {
+        if (descricao.isBlank()) return "Informe a descrição."
+        if (Dinheiro.paraCentavos(preco) == null) return "Informe um preço válido."
+        alterar { f -> f.copy(itens = f.itens + ItemForm(descricao = descricao.trim(), preco = preco.trim())) }
+        return null
+    }
+
+    fun adicionarParcelaPersonalizada() {
+        alterar { f -> f.copy(vencimentos = f.vencimentos + VencimentoForm()) }
+    }
+
+    fun alterarParcela(chave: String, transformar: (VencimentoForm) -> VencimentoForm) {
+        alterar { f -> f.copy(vencimentos = f.vencimentos.map { if (it.chave == chave) transformar(it) else it }) }
+    }
+
+    fun removerParcela(chave: String) {
+        alterar { f -> f.copy(vencimentos = f.vencimentos.filterNot { it.chave == chave }) }
+    }
+
+    fun salvarRascunho() = persistir(finalizar = false)
+
+    fun finalizar() = persistir(finalizar = true)
+
+    private fun persistir(finalizar: Boolean) {
+        val (venda, erro) = _form.value.paraSalvar()
+        if (venda == null) {
+            _tela.update { it.copy(erro = erro, mensagem = null) }
+            return
+        }
+        viewModelScope.launch {
+            _tela.update { it.copy(carregando = true, erro = null, mensagem = null) }
+            val r = if (finalizar) repo.finalizar(venda) else repo.salvarRascunho(venda)
+            when (r) {
+                is ResultadoVenda.Sucesso -> {
+                    if (finalizar) {
+                        _tela.update { it.copy(carregando = false, finalizadaId = r.id) }
+                    } else {
+                        _form.update { it.copy(id = r.id) }
+                        _tela.update { it.copy(carregando = false, mensagem = "Rascunho salvo.") }
+                    }
+                }
+                is ResultadoVenda.Invalido -> _tela.update { it.copy(carregando = false, erro = r.mensagem) }
+            }
+        }
+    }
+
+    fun descartar() {
+        val id = _form.value.id
+        viewModelScope.launch {
+            if (id != null) repo.descartarRascunho(id)
+            _tela.update { it.copy(descartada = true) }
+        }
+    }
+}
+
+data class EstadoDetalhe(
+    val carregando: Boolean = true,
+    val detalhe: VendaDetalhe? = null,
+)
+
+@HiltViewModel
+class VendaDetalheViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val repo: VendaRepository,
+) : ViewModel() {
+    private val id: String = checkNotNull(savedStateHandle.get<String>("id"))
+    private val _estado = MutableStateFlow(EstadoDetalhe())
+    val estado: StateFlow<EstadoDetalhe> = _estado.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _estado.value = EstadoDetalhe(carregando = false, detalhe = repo.detalhe(id))
+        }
+    }
+}

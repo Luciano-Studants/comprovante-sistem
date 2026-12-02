@@ -16,6 +16,7 @@ import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
 import br.com.comprovantesistem.data.local.entity.SaldoVenda
 import br.com.comprovantesistem.data.local.entity.VencimentoEntity
 import br.com.comprovantesistem.data.local.entity.VendaEntity
+import br.com.comprovantesistem.data.local.entity.VendaListagem
 import kotlinx.coroutines.flow.Flow
 
 // Regra: não há métodos de exclusão para dados financeiros. Correções são feitas por estorno/ajuste.
@@ -116,6 +117,27 @@ interface VendaDao {
 
     @Query("SELECT * FROM v_saldo_venda WHERE venda_id = :vendaId")
     suspend fun saldo(vendaId: String): SaldoVenda?
+
+    @Query(
+        """
+        SELECT v.id AS id,
+               COALESCE(CAST(v.numero_oficial AS TEXT), v.numero_local) AS numero,
+               c.nome AS clienteNome,
+               v.status AS status,
+               v.total_cent AS totalCent,
+               v.data_venda AS dataVenda,
+               (s.total_cent - s.ajustes_liquidos_cent - s.recebido_liquido_cent) AS saldoCent
+        FROM venda v
+        JOIN cliente c ON c.id = v.cliente_id
+        JOIN v_saldo_venda s ON s.venda_id = v.id
+        ORDER BY v.data_venda DESC, v.criado_em DESC
+        """,
+    )
+    fun listagem(): Flow<List<VendaListagem>>
+
+    /** Só remove vendas em rascunho; venda finalizada nunca é apagada. */
+    @Query("DELETE FROM venda WHERE id = :id AND status = 'rascunho'")
+    suspend fun excluirRascunho(id: String): Int
 }
 
 @Dao
@@ -125,6 +147,10 @@ interface ItemVendaDao {
 
     @Query("SELECT * FROM item_venda WHERE venda_id = :vendaId")
     suspend fun porVenda(vendaId: String): List<ItemVendaEntity>
+
+    /** Só afeta itens de vendas em rascunho. */
+    @Query("DELETE FROM item_venda WHERE venda_id = :vendaId AND venda_id IN (SELECT id FROM venda WHERE status = 'rascunho')")
+    suspend fun excluirDoRascunho(vendaId: String)
 }
 
 @Dao
@@ -137,6 +163,10 @@ interface VencimentoDao {
 
     @Query("SELECT * FROM vencimento WHERE data_prevista <= :ate ORDER BY data_prevista")
     suspend fun ate(ate: String): List<VencimentoEntity>
+
+    /** Só afeta vencimentos de vendas em rascunho. */
+    @Query("DELETE FROM vencimento WHERE venda_id = :vendaId AND venda_id IN (SELECT id FROM venda WHERE status = 'rascunho')")
+    suspend fun excluirDoRascunho(vendaId: String)
 }
 
 @Dao

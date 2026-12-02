@@ -13,6 +13,7 @@ import br.com.comprovantesistem.ui.componentes.Tela
 
 @Composable
 fun HomeScreen(
+    onVendas: () -> Unit,
     onClientes: () -> Unit,
     onProdutos: () -> Unit,
     onFormas: () -> Unit,
@@ -23,6 +24,7 @@ fun HomeScreen(
             modifier = Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Button(onClick = onVendas, modifier = Modifier.fillMaxWidth()) { Text("Vendas") }
             Button(onClick = onClientes, modifier = Modifier.fillMaxWidth()) { Text("Clientes") }
             Button(onClick = onProdutos, modifier = Modifier.fillMaxWidth()) { Text("Produtos") }
             Button(onClick = onFormas, modifier = Modifier.fillMaxWidth()) { Text("Formas de pagamento") }

@@ -13,6 +13,9 @@ import br.com.comprovantesistem.ui.home.HomeScreen
 import br.com.comprovantesistem.ui.loja.LojaPerfilScreen
 import br.com.comprovantesistem.ui.produtos.ProdutoFormScreen
 import br.com.comprovantesistem.ui.produtos.ProdutosScreen
+import br.com.comprovantesistem.ui.vendas.VendaDetalheScreen
+import br.com.comprovantesistem.ui.vendas.VendaFormScreen
+import br.com.comprovantesistem.ui.vendas.VendasScreen
 
 @Composable
 fun AppNavigation() {
@@ -27,11 +30,34 @@ fun AppNavigation() {
     NavHost(navController = nav, startDestination = "home") {
         composable("home") {
             HomeScreen(
+                onVendas = { nav.navigate("vendas") },
                 onClientes = { nav.navigate("clientes") },
                 onProdutos = { nav.navigate("produtos") },
                 onFormas = { nav.navigate("formas") },
                 onLoja = { nav.navigate("loja") },
             )
+        }
+        composable("vendas") {
+            VendasScreen(
+                onVoltar = { nav.popBackStack() },
+                onNova = { nav.navigate("vendas/form") },
+                onAbrirRascunho = { id -> nav.navigate("vendas/form?id=$id") },
+                onAbrirDetalhe = { id -> nav.navigate("vendas/detalhe/$id") },
+            )
+        }
+        composable("vendas/form?id={id}", arguments = argId) {
+            VendaFormScreen(
+                onVoltar = { nav.popBackStack() },
+                onFinalizada = { id ->
+                    nav.navigate("vendas/detalhe/$id") { popUpTo("vendas") }
+                },
+            )
+        }
+        composable(
+            "vendas/detalhe/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) {
+            VendaDetalheScreen(onVoltar = { nav.popBackStack() })
         }
         composable("clientes") {
             ClientesScreen(
