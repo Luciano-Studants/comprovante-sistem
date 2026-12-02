@@ -9,6 +9,9 @@ import androidx.navigation.navArgument
 import br.com.comprovantesistem.ui.atualizacao.AtualizacaoScreen
 import br.com.comprovantesistem.ui.clientes.ClienteFormScreen
 import br.com.comprovantesistem.ui.clientes.ClientesScreen
+import br.com.comprovantesistem.ui.compras.CompraFormScreen
+import br.com.comprovantesistem.ui.compras.ComprasScreen
+import br.com.comprovantesistem.ui.compras.ProdutoCustosScreen
 import br.com.comprovantesistem.ui.comprovante.ComprovanteScreen
 import br.com.comprovantesistem.ui.formas.FormasPagamentoScreen
 import br.com.comprovantesistem.ui.historico.ClienteHistoricoScreen
@@ -41,6 +44,7 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
                 onFormas = { nav.navigate("formas") },
                 onLoja = { nav.navigate("loja") },
                 onGastos = { nav.navigate("gastos") },
+                onCompras = { nav.navigate("compras") },
                 onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
@@ -106,9 +110,18 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
             )
         }
         composable("produtos/form?id={id}", arguments = argId) {
-            ProdutoFormScreen(onVoltar = { nav.popBackStack() })
+            ProdutoFormScreen(
+                onVoltar = { nav.popBackStack() },
+                onCustos = { pid -> nav.navigate("produtos/custos/$pid") },
+            )
         }
         composable("formas") { FormasPagamentoScreen(onVoltar = { nav.popBackStack() }) }
+        composable("compras") { ComprasScreen(onVoltar = { nav.popBackStack() }, onNova = { nav.navigate("compras/form") }) }
+        composable("compras/form") { CompraFormScreen(onVoltar = { nav.popBackStack() }) }
+        composable(
+            "produtos/custos/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { ProdutoCustosScreen(onVoltar = { nav.popBackStack() }) }
         composable("gastos") { GastosScreen(onVoltar = { nav.popBackStack() }, onNovo = { nav.navigate("gastos/form") }) }
         composable("gastos/form") { GastoFormScreen(onVoltar = { nav.popBackStack() }) }
         composable("atualizacao") { AtualizacaoScreen(onVoltar = { nav.popBackStack() }) }

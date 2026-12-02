@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Switch
@@ -76,6 +77,7 @@ fun ProdutosScreen(
 @Composable
 fun ProdutoFormScreen(
     onVoltar: () -> Unit,
+    onCustos: (String) -> Unit = {},
     vm: ProdutoFormViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -105,6 +107,9 @@ fun ProdutoFormScreen(
                 }
             }
             Button(onClick = vm::salvar, modifier = Modifier.fillMaxWidth()) { Text("Salvar") }
+            e.id?.let { pid ->
+                OutlinedButton(onClick = { onCustos(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Histórico de custos") }
+            }
         }
     }
 }
