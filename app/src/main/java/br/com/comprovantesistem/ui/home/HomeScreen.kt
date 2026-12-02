@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ fun HomeScreen(
     onProdutos: () -> Unit,
     onFormas: () -> Unit,
     onLoja: () -> Unit,
+    onBloquear: () -> Unit = {},
 ) {
     Tela("Comprovante Sistem") { padding ->
         Column(
@@ -29,6 +31,7 @@ fun HomeScreen(
             Button(onClick = onProdutos, modifier = Modifier.fillMaxWidth()) { Text("Produtos") }
             Button(onClick = onFormas, modifier = Modifier.fillMaxWidth()) { Text("Formas de pagamento") }
             Button(onClick = onLoja, modifier = Modifier.fillMaxWidth()) { Text("Perfil da loja") }
+            OutlinedButton(onClick = onBloquear, modifier = Modifier.fillMaxWidth()) { Text("Bloquear o app") }
         }
     }
 }
