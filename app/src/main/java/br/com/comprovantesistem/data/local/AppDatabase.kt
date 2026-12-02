@@ -3,7 +3,10 @@ package br.com.comprovantesistem.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import br.com.comprovantesistem.data.local.dao.CategoriaGastoDao
 import br.com.comprovantesistem.data.local.dao.ClienteDao
+import br.com.comprovantesistem.data.local.dao.FornecedorDao
+import br.com.comprovantesistem.data.local.dao.LancamentoDao
 import br.com.comprovantesistem.data.local.dao.ComprovanteDao
 import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
 import br.com.comprovantesistem.data.local.dao.FormaPagamentoDao
@@ -14,10 +17,13 @@ import br.com.comprovantesistem.data.local.dao.ProdutoDao
 import br.com.comprovantesistem.data.local.dao.RecebimentoDao
 import br.com.comprovantesistem.data.local.dao.VencimentoDao
 import br.com.comprovantesistem.data.local.dao.VendaDao
+import br.com.comprovantesistem.data.local.entity.CategoriaGastoEntity
 import br.com.comprovantesistem.data.local.entity.ClienteEntity
 import br.com.comprovantesistem.data.local.entity.ComprovanteEntity
 import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
+import br.com.comprovantesistem.data.local.entity.FornecedorEntity
+import br.com.comprovantesistem.data.local.entity.LancamentoEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
 import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
@@ -42,6 +48,9 @@ import java.util.UUID
         EstornoAjusteEntity::class,
         ComprovanteEntity::class,
         MensagemClienteEntity::class,
+        CategoriaGastoEntity::class,
+        FornecedorEntity::class,
+        LancamentoEntity::class,
     ],
     views = [SaldoVenda::class],
     version = AppDatabase.VERSAO,
@@ -59,12 +68,15 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun estornoAjusteDao(): EstornoAjusteDao
     abstract fun comprovanteDao(): ComprovanteDao
     abstract fun mensagemClienteDao(): MensagemClienteDao
+    abstract fun categoriaGastoDao(): CategoriaGastoDao
+    abstract fun fornecedorDao(): FornecedorDao
+    abstract fun lancamentoDao(): LancamentoDao
 
     companion object {
         const val NOME = "comprovante.db"
 
         /** Versão do esquema. Ao aumentar: adicione a Migration em Migracoes e o novo schemas/N.json (ver docs/RELEASE.md). */
-        const val VERSAO = 1
+        const val VERSAO = 2
     }
 }
 

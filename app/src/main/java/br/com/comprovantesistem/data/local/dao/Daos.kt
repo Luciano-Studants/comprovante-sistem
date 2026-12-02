@@ -5,11 +5,14 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import br.com.comprovantesistem.data.local.entity.CategoriaGastoEntity
 import br.com.comprovantesistem.data.local.entity.ClienteEntity
 import br.com.comprovantesistem.data.local.entity.ComprovanteEntity
 import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
+import br.com.comprovantesistem.data.local.entity.FornecedorEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
+import br.com.comprovantesistem.data.local.entity.LancamentoEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
 import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
@@ -225,4 +228,63 @@ interface MensagemClienteDao {
 
     @Query("SELECT * FROM mensagem_cliente WHERE venda_id = :vendaId ORDER BY criado_em DESC")
     fun porVenda(vendaId: String): Flow<List<MensagemClienteEntity>>
+}
+
+@Dao
+interface CategoriaGastoDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(categoria: CategoriaGastoEntity)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirTodas(categorias: List<CategoriaGastoEntity>)
+
+    @Update
+    suspend fun atualizar(categoria: CategoriaGastoEntity)
+
+    @Query("SELECT * FROM categoria_gasto ORDER BY tipo, nome COLLATE NOCASE")
+    fun listarTodas(): Flow<List<CategoriaGastoEntity>>
+
+    @Query("SELECT COUNT(*) FROM categoria_gasto")
+    suspend fun contar(): Int
+
+    @Query("SELECT * FROM categoria_gasto WHERE nome = :nome COLLATE NOCASE LIMIT 1")
+    suspend fun porNome(nome: String): CategoriaGastoEntity?
+
+    @Query("SELECT * FROM categoria_gasto WHERE id = :id")
+    suspend fun obter(id: String): CategoriaGastoEntity?
+}
+
+@Dao
+interface FornecedorDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(fornecedor: FornecedorEntity)
+
+    @Query("SELECT * FROM fornecedor WHERE ativo = 1 ORDER BY nome COLLATE NOCASE")
+    fun listarAtivos(): Flow<List<FornecedorEntity>>
+
+    @Query("SELECT * FROM fornecedor WHERE nome = :nome COLLATE NOCASE LIMIT 1")
+    suspend fun porNome(nome: String): FornecedorEntity?
+}
+
+@Dao
+interface LancamentoDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirTodos(lancamentos: List<LancamentoEntity>)
+
+    @Update
+    suspend fun atualizar(lancamento: LancamentoEntity)
+
+    @Query("SELECT * FROM lancamento WHERE id = :id")
+    suspend fun obter(id: String): LancamentoEntity?
+
+    /** Lançamentos do período (datas de competência AAAA-MM-DD, inclusive). */
+    @Query("SELECT * FROM lancamento WHERE data_competencia BETWEEN :inicio AND :fim ORDER BY vencimento, criado_em")
+    fun doPeriodo(inicio: String, fim: String): Flow<List<LancamentoEntity>>
+
+    /** Contas a pagar em qualquer período (pendentes e previstas). */
+    @Query("SELECT * FROM lancamento WHERE situacao IN ('pendente', 'prevista') ORDER BY vencimento")
+    fun emAberto(): Flow<List<LancamentoEntity>>
+
+    @Query("SELECT * FROM lancamento WHERE data_competencia BETWEEN :inicio AND :fim ORDER BY vencimento, criado_em")
+    suspend fun doPeriodoUmaVez(inicio: String, fim: String): List<LancamentoEntity>
 }
