@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import br.com.comprovantesistem.data.local.AppDatabase
 import br.com.comprovantesistem.data.local.FormasPadraoCallback
+import br.com.comprovantesistem.data.local.Migracoes
 import br.com.comprovantesistem.data.local.dao.ClienteDao
 import br.com.comprovantesistem.data.local.dao.ComprovanteDao
 import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
@@ -30,6 +31,7 @@ object DatabaseModule {
     @Singleton
     fun banco(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NOME)
+            .addMigrations(*Migracoes.TODAS)
             .addCallback(FormasPadraoCallback())
             .build()
 

@@ -44,7 +44,7 @@ import java.util.UUID
         MensagemClienteEntity::class,
     ],
     views = [SaldoVenda::class],
-    version = 1,
+    version = AppDatabase.VERSAO,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -62,6 +62,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val NOME = "comprovante.db"
+
+        /** Versão do esquema. Ao aumentar: adicione a Migration em Migracoes e o novo schemas/N.json (ver docs/RELEASE.md). */
+        const val VERSAO = 1
     }
 }
 

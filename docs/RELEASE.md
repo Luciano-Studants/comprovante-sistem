@@ -22,3 +22,15 @@ git push origin v0.1.0
 ```
 
 O workflow `Release` compila, assina e cria o Release com o APK e o arquivo `.sha256`.
+
+## Atualização pelo app (como funciona)
+- Em *Atualização do app*, o app consulta o último Release **público** deste repositório e compara a versão da tag (`v0.2.0`) com a instalada.
+- Só oferece a atualização se o Release tiver o `.apk` e o `.apk.sha256` (gerados pelo workflow). O APK baixado é conferido pelo SHA-256 antes de a instalação ser oferecida.
+- O Android só aceita a atualização se o APK for assinado com **a mesma chave** do app instalado. A versão de teste (debug) e a versão de Release têm chaves diferentes: para trocar de uma pela outra é preciso desinstalar (os dados locais se perdem).
+- Cada tag nova precisa ser maior que a anterior (o `versionCode` vem do número do run, sempre crescente).
+
+## Alterar o banco de dados sem perder dados
+1. Aumentar `AppDatabase.VERSAO` e ajustar as entidades.
+2. Escrever a `Migration(N, N+1)` em `data/local/Migracoes.kt`.
+3. Rodar o build (gera `app/schemas/.../N+1.json`) e fazer commit desse arquivo junto.
+O teste `MigracoesTest` falha no CI se faltar o schema ou a migração.
