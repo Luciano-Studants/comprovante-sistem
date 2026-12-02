@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import br.com.comprovantesistem.ui.atualizacao.AtualizacaoScreen
 import br.com.comprovantesistem.ui.clientes.ClienteFormScreen
 import br.com.comprovantesistem.ui.clientes.ClientesScreen
 import br.com.comprovantesistem.ui.comprovante.ComprovanteScreen
@@ -37,6 +38,7 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
                 onProdutos = { nav.navigate("produtos") },
                 onFormas = { nav.navigate("formas") },
                 onLoja = { nav.navigate("loja") },
+                onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
         }
@@ -104,6 +106,7 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
             ProdutoFormScreen(onVoltar = { nav.popBackStack() })
         }
         composable("formas") { FormasPagamentoScreen(onVoltar = { nav.popBackStack() }) }
+        composable("atualizacao") { AtualizacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("loja") { LojaPerfilScreen(onVoltar = { nav.popBackStack() }) }
     }
 }
