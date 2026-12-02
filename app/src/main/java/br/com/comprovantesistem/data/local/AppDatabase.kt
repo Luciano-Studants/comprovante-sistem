@@ -5,6 +5,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import br.com.comprovantesistem.data.local.dao.CategoriaGastoDao
 import br.com.comprovantesistem.data.local.dao.ClienteDao
+import br.com.comprovantesistem.data.local.dao.CompraDao
 import br.com.comprovantesistem.data.local.dao.FornecedorDao
 import br.com.comprovantesistem.data.local.dao.LancamentoDao
 import br.com.comprovantesistem.data.local.dao.ComprovanteDao
@@ -19,6 +20,9 @@ import br.com.comprovantesistem.data.local.dao.VencimentoDao
 import br.com.comprovantesistem.data.local.dao.VendaDao
 import br.com.comprovantesistem.data.local.entity.CategoriaGastoEntity
 import br.com.comprovantesistem.data.local.entity.ClienteEntity
+import br.com.comprovantesistem.data.local.entity.CompraEntity
+import br.com.comprovantesistem.data.local.entity.CompraItemEntity
+import br.com.comprovantesistem.data.local.entity.CustoProdutoHistoricoEntity
 import br.com.comprovantesistem.data.local.entity.ComprovanteEntity
 import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
@@ -51,6 +55,9 @@ import java.util.UUID
         CategoriaGastoEntity::class,
         FornecedorEntity::class,
         LancamentoEntity::class,
+        CompraEntity::class,
+        CompraItemEntity::class,
+        CustoProdutoHistoricoEntity::class,
     ],
     views = [SaldoVenda::class],
     version = AppDatabase.VERSAO,
@@ -71,12 +78,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun categoriaGastoDao(): CategoriaGastoDao
     abstract fun fornecedorDao(): FornecedorDao
     abstract fun lancamentoDao(): LancamentoDao
+    abstract fun compraDao(): CompraDao
 
     companion object {
         const val NOME = "comprovante.db"
 
         /** Versão do esquema. Ao aumentar: adicione a Migration em Migracoes e o novo schemas/N.json (ver docs/RELEASE.md). */
-        const val VERSAO = 2
+        const val VERSAO = 3
     }
 }
 

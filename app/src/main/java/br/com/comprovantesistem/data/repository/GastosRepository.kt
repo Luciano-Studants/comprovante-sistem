@@ -58,6 +58,8 @@ class GastosRepository @Inject constructor(
     fun emAberto(): Flow<List<LancamentoEntity>> = lancamentoDao.emAberto()
 
     /** Cria as categorias padrão no primeiro uso (idempotente). */
+    suspend fun categoriaPorNome(nome: String): CategoriaGastoEntity? = categoriaDao.porNome(nome)
+
     suspend fun garantirCategoriasPadrao() {
         if (categoriaDao.contar() > 0) return
         val agora = Instant.now().toString()
@@ -87,7 +89,11 @@ class GastosRepository @Inject constructor(
     suspend fun obter(id: String): LancamentoEntity? = lancamentoDao.obter(id)
 
     /** Se já nasce pago, [dataPagamentoInicial] é a data em que foi pago. */
-    suspend fun criar(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = LocalDate.now()): ResultadoGasto = db.withTransaction {
+    suspend fun criar(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = LocalDate.now()): ResultadoGasto =
+        criarComIds(d, dataPagamentoInicial).first
+
+    /** Igual a [criar], devolvendo também os ids dos lançamentos gerados. */
+    suspend fun criarComIds(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = LocalDate.now()): Pair<ResultadoGasto, List<String>> = db.withTransaction {
         val erros = buildMap {
             if (d.categoriaId == null || categoriaDao.obter(d.categoriaId) == null) put("categoria", "Escolha a categoria.")
             if (d.descricao.isBlank()) put("descricao", "Informe a descrição.")
@@ -101,15 +107,14 @@ class GastosRepository @Inject constructor(
             }
             if (d.formaPagamentoId != null && formaDao.obter(d.formaPagamentoId) == null) put("forma", "Forma de pagamento inválida.")
         }
-        if (erros.isNotEmpty()) return@withTransaction ResultadoGasto.Invalido(erros)
+        if (erros.isNotEmpty()) return@withTransaction ResultadoGasto.Invalido(erros) to emptyList()
 
         val competencias = Recorrencia.mensal(d.dataCompetencia, d.repeticoesMensais)
         val vencimentos = Recorrencia.mensal(d.vencimento, d.repeticoesMensais)
         val grupo = if (d.repeticoesMensais > 1) UUID.randomUUID().toString() else null
         val agora = Instant.now().toString()
         val paga = d.situacaoInicial == SituacaoLancamento.PAGA
-        lancamentoDao.inserirTodos(
-            competencias.indices.map { i ->
+        val novos = competencias.indices.map { i ->
                 LancamentoEntity(
                     id = UUID.randomUUID().toString(),
                     categoriaId = d.categoriaId!!,
@@ -127,9 +132,9 @@ class GastosRepository @Inject constructor(
                     criadoEm = agora,
                     dispositivoId = dispositivo.id,
                 )
-            },
-        )
-        ResultadoGasto.Sucesso
+            }
+        lancamentoDao.inserirTodos(novos)
+        ResultadoGasto.Sucesso to novos.map { it.id }
     }
 
     /** Marca como pago (pendente ou previsto). */

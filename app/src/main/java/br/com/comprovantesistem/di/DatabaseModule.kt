@@ -7,6 +7,7 @@ import br.com.comprovantesistem.data.local.FormasPadraoCallback
 import br.com.comprovantesistem.data.local.Migracoes
 import br.com.comprovantesistem.data.local.dao.CategoriaGastoDao
 import br.com.comprovantesistem.data.local.dao.ClienteDao
+import br.com.comprovantesistem.data.local.dao.CompraDao
 import br.com.comprovantesistem.data.local.dao.FornecedorDao
 import br.com.comprovantesistem.data.local.dao.LancamentoDao
 import br.com.comprovantesistem.data.local.dao.ComprovanteDao
@@ -52,4 +53,5 @@ object DatabaseModule {
     @Provides fun categoriaGastoDao(db: AppDatabase): CategoriaGastoDao = db.categoriaGastoDao()
     @Provides fun fornecedorDao(db: AppDatabase): FornecedorDao = db.fornecedorDao()
     @Provides fun lancamentoDao(db: AppDatabase): LancamentoDao = db.lancamentoDao()
+    @Provides fun compraDao(db: AppDatabase): CompraDao = db.compraDao()
 }

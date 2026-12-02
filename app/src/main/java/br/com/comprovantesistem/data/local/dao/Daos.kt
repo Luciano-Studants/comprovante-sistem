@@ -7,7 +7,10 @@ import androidx.room.Query
 import androidx.room.Update
 import br.com.comprovantesistem.data.local.entity.CategoriaGastoEntity
 import br.com.comprovantesistem.data.local.entity.ClienteEntity
+import br.com.comprovantesistem.data.local.entity.CompraEntity
+import br.com.comprovantesistem.data.local.entity.CompraItemEntity
 import br.com.comprovantesistem.data.local.entity.ComprovanteEntity
+import br.com.comprovantesistem.data.local.entity.CustoProdutoHistoricoEntity
 import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
 import br.com.comprovantesistem.data.local.entity.FornecedorEntity
@@ -262,6 +265,9 @@ interface FornecedorDao {
     @Query("SELECT * FROM fornecedor WHERE ativo = 1 ORDER BY nome COLLATE NOCASE")
     fun listarAtivos(): Flow<List<FornecedorEntity>>
 
+    @Query("SELECT * FROM fornecedor WHERE ativo = 1 ORDER BY nome COLLATE NOCASE")
+    suspend fun listarAtivosUmaVez(): List<FornecedorEntity>
+
     @Query("SELECT * FROM fornecedor WHERE nome = :nome COLLATE NOCASE LIMIT 1")
     suspend fun porNome(nome: String): FornecedorEntity?
 }
@@ -287,4 +293,59 @@ interface LancamentoDao {
 
     @Query("SELECT * FROM lancamento WHERE data_competencia BETWEEN :inicio AND :fim ORDER BY vencimento, criado_em")
     suspend fun doPeriodoUmaVez(inicio: String, fim: String): List<LancamentoEntity>
+}
+
+@Dao
+interface CompraDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(compra: CompraEntity)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirItens(itens: List<CompraItemEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserirHistorico(historico: List<CustoProdutoHistoricoEntity>)
+
+    @Update
+    suspend fun atualizar(compra: CompraEntity)
+
+    @Query("SELECT * FROM compra WHERE id = :id")
+    suspend fun obter(id: String): CompraEntity?
+
+    @Query("SELECT * FROM compra_item WHERE compra_id = :compraId ORDER BY rowid")
+    suspend fun itens(compraId: String): List<CompraItemEntity>
+
+    @Query("SELECT * FROM compra ORDER BY data_compra DESC, criado_em DESC")
+    fun listar(): Flow<List<CompraEntity>>
+
+    /** Histórico de custo do produto considerando só compras ativas, do mais recente para o mais antigo. */
+    @Query(
+        """
+        SELECT h.* FROM custo_produto_historico h
+        JOIN compra_item i ON i.id = h.compra_item_id
+        JOIN compra c ON c.id = i.compra_id
+        WHERE h.produto_id = :produtoId AND c.situacao = 'ativa'
+        ORDER BY h.data_vigencia DESC, h.criado_em DESC
+        """,
+    )
+    fun historicoAtivo(produtoId: String): Flow<List<CustoProdutoHistoricoEntity>>
+
+    @Query(
+        """
+        SELECT h.* FROM custo_produto_historico h
+        JOIN compra_item i ON i.id = h.compra_item_id
+        JOIN compra c ON c.id = i.compra_id
+        WHERE h.produto_id = :produtoId AND c.situacao = 'ativa'
+        ORDER BY h.data_vigencia DESC, h.criado_em DESC
+        """,
+    )
+    suspend fun historicoAtivoUmaVez(produtoId: String): List<CustoProdutoHistoricoEntity>
+
+    @Query(
+        """
+        SELECT i.* FROM compra_item i JOIN compra c ON c.id = i.compra_id
+        WHERE i.produto_id = :produtoId AND c.situacao = 'ativa'
+        """,
+    )
+    fun itensAtivosDoProduto(produtoId: String): Flow<List<CompraItemEntity>>
 }
