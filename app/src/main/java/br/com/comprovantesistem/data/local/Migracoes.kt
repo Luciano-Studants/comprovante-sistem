@@ -39,5 +39,11 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3)
+    val DE_3_PARA_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `parametros_precificacao` (`id` TEXT NOT NULL, `impostos_bp` INTEGER NOT NULL, `comissao_bp` INTEGER NOT NULL, `taxa_pagamento_bp` INTEGER NOT NULL, `taxa_fixa_cent` INTEGER NOT NULL, `embalagem_cent` INTEGER NOT NULL, `margem_desejada_bp` INTEGER NOT NULL, `volume_previsto_milli` INTEGER NOT NULL, `fixas_mensais_cent` INTEGER, `atualizado_em` TEXT NOT NULL, PRIMARY KEY(`id`))""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4)
 }
