@@ -15,8 +15,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # O Robolectric baixa o Android simulado usado nos testes; o cache evita falhas de rede intermitentes.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Testes e build de depuração
-        run: ./gradlew testDebugUnitTest assembleDebug
+        run: ./gradlew testDebugUnitTest assembleDebug || (echo "Repetindo após falha (possível erro de rede)" && sleep 20 && ./gradlew testDebugUnitTest assembleDebug)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
