@@ -24,5 +24,20 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2)
+    /** 2 -> 3: compras, itens de compra e histórico de custo do produto. Só acrescenta tabelas. */
+    val DE_2_PARA_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `compra` (`id` TEXT NOT NULL, `fornecedor_id` TEXT, `data_compra` TEXT NOT NULL, `frete_cent` INTEGER NOT NULL, `seguro_cent` INTEGER NOT NULL, `outros_cent` INTEGER NOT NULL, `desconto_geral_cent` INTEGER NOT NULL, `criterio_rateio` TEXT NOT NULL, `total_cent` INTEGER NOT NULL, `situacao` TEXT NOT NULL, `lancamento_id` TEXT, `observacoes` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`fornecedor_id`) REFERENCES `fornecedor`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_compra_fornecedor_id` ON `compra` (`fornecedor_id`)""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_compra_data_compra` ON `compra` (`data_compra`)""")
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `compra_item` (`id` TEXT NOT NULL, `compra_id` TEXT NOT NULL, `produto_id` TEXT NOT NULL, `qtd_milli` INTEGER NOT NULL, `preco_unit_cent` INTEGER NOT NULL, `desconto_item_cent` INTEGER NOT NULL, `entrada_rateada_cent` INTEGER NOT NULL, `desconto_geral_rateado_cent` INTEGER NOT NULL, `custo_total_cent` INTEGER NOT NULL, `custo_unit_cent` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`compra_id`) REFERENCES `compra`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`produto_id`) REFERENCES `produto`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_compra_item_compra_id` ON `compra_item` (`compra_id`)""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_compra_item_produto_id` ON `compra_item` (`produto_id`)""")
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `custo_produto_historico` (`id` TEXT NOT NULL, `produto_id` TEXT NOT NULL, `compra_item_id` TEXT NOT NULL, `custo_unit_cent` INTEGER NOT NULL, `data_vigencia` TEXT NOT NULL, `criado_em` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`produto_id`) REFERENCES `produto`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`compra_item_id`) REFERENCES `compra_item`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_custo_produto_historico_produto_id` ON `custo_produto_historico` (`produto_id`)""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_custo_produto_historico_compra_item_id` ON `custo_produto_historico` (`compra_item_id`)""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3)
 }

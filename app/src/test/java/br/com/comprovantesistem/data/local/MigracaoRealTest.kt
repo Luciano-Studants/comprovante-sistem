@@ -32,4 +32,21 @@ class MigracaoRealTest {
             assertEquals(0, it.getInt(0))
         }
     }
+
+    @Test
+    fun migra1Para3PreservandoDadosEEstruturaNova() {
+        helper.createDatabase("teste3.db", 1).apply {
+            execSQL("INSERT INTO produto (id, nome, custo_cent, preco_cent, ativo, criado_em, dispositivo_id) VALUES ('p1','Camisa',500,1000,1,'2026-12-01T00:00:00Z','d')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("teste3.db", 3, true, *Migracoes.TODAS)
+        db.query("SELECT custo_cent FROM produto WHERE id = 'p1'").use {
+            it.moveToFirst()
+            assertEquals(500, it.getInt(0))
+        }
+        db.query("SELECT COUNT(*) FROM compra").use {
+            it.moveToFirst()
+            assertEquals(0, it.getInt(0))
+        }
+    }
 }
