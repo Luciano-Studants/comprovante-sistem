@@ -50,6 +50,23 @@ class ComprovanteArquivos @Inject constructor(
         }
     }
 
+    /** Abre direto o WhatsApp com o comprovante anexado (para o número do cliente, se houver). */
+    fun intentWhatsApp(d: ComprovanteDados, formato: FormatoArquivo, telefoneE164: String?): Intent {
+        val dir = File(context.cacheDir, "comprovantes").apply { mkdirs() }
+        val arquivo = File(dir, nomeArquivo(d, formato))
+        arquivo.writeBytes(bytes(d, formato))
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", arquivo)
+        return Intent(Intent.ACTION_SEND).apply {
+            type = formato.mime
+            setPackage("com.whatsapp")
+            putExtra(Intent.EXTRA_STREAM, uri)
+            val digitos = telefoneE164?.filter { it.isDigit() }.orEmpty()
+            if (digitos.length >= 12) putExtra("jid", "$digitos@s.whatsapp.net")
+            clipData = ClipData.newRawUri(arquivo.name, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
     fun salvar(d: ComprovanteDados, formato: FormatoArquivo, destino: android.net.Uri): Boolean = runCatching {
         context.contentResolver.openOutputStream(destino)?.use { it.write(bytes(d, formato)) } != null
     }.getOrDefault(false)

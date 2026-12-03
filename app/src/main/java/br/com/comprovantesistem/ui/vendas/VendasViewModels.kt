@@ -66,8 +66,10 @@ data class EstadoTelaVenda(
 class VendaFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repo: VendaRepository,
-    clienteRepo: ClienteRepository,
+    private val clienteRepo: ClienteRepository,
     produtoRepo: ProdutoRepository,
+    private val comprovantes: ComprovanteRepository,
+    private val arquivos: br.com.comprovantesistem.comprovante.ComprovanteArquivos,
 ) : ViewModel() {
 
     private val _form = MutableStateFlow(VendaFormState())
@@ -202,6 +204,68 @@ class VendaFormViewModel @Inject constructor(
 
     fun removerParcela(chave: String) {
         alterar { f -> f.copy(vencimentos = f.vencimentos.filterNot { it.chave == chave }) }
+    }
+
+    fun escolherCliente(c: ClienteEntity) = alterar { it.copy(cliente = c) }
+
+    fun usarClienteAvulso() {
+        viewModelScope.launch { escolherCliente(clienteRepo.clienteAvulso()) }
+    }
+
+    /** Soma [delta] à quantidade do produto (adiciona se ainda não está na venda; remove se chegar a zero). */
+    fun ajustarProduto(p: ProdutoEntity, delta: Int) {
+        val atual = _form.value.itens.firstOrNull { it.produtoId == p.id }
+        if (atual == null) {
+            if (delta > 0) adicionarProduto(p)
+        } else {
+            ajustarItem(atual.chave, delta)
+        }
+    }
+
+    fun ajustarItem(chave: String, delta: Int) {
+        val item = _form.value.itens.firstOrNull { it.chave == chave } ?: return
+        val novo = (Numeros.paraMilli(item.qtd) ?: 1000L) + delta * 1000L
+        if (novo <= 0) removerItem(chave) else alterarItem(chave) { it.copy(qtd = Numeros.milliParaCampo(novo)) }
+    }
+
+    fun reiniciar() {
+        _form.value = VendaFormState()
+        _tela.value = EstadoTelaVenda()
+    }
+
+    /** Emite o comprovante da venda concluída e devolve os dados para compartilhar/salvar. */
+    private suspend fun dadosDoComprovante(): br.com.comprovantesistem.domain.comprovante.ComprovanteDados? {
+        val vid = _tela.value.finalizadaId ?: return null
+        val r = comprovantes.emitirVenda(vid) as? ResultadoEmissao.Sucesso ?: return null
+        val c = comprovantes.obter(r.comprovanteId) ?: return null
+        return comprovantes.dados(c)
+    }
+
+    suspend fun intentComprovante(whatsapp: Boolean): android.content.Intent? {
+        val d = dadosDoComprovante() ?: return null
+        val fone = _form.value.cliente?.telefone?.takeIf { it.isNotBlank() }
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                if (whatsapp) arquivos.intentWhatsApp(d, br.com.comprovantesistem.comprovante.FormatoArquivo.PNG, fone)
+                else arquivos.intentCompartilhar(d, br.com.comprovantesistem.comprovante.FormatoArquivo.PDF)
+            }.getOrNull()
+        }
+    }
+
+    suspend fun nomePdf(): String {
+        val d = dadosDoComprovante() ?: return "comprovante.pdf"
+        return arquivos.nomeArquivo(d, br.com.comprovantesistem.comprovante.FormatoArquivo.PDF)
+    }
+
+    fun salvarPdf(destino: android.net.Uri?) {
+        if (destino == null) return
+        viewModelScope.launch {
+            val d = dadosDoComprovante()
+            val ok = d != null && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                arquivos.salvar(d, br.com.comprovantesistem.comprovante.FormatoArquivo.PDF, destino)
+            }
+            _tela.update { it.copy(mensagem = if (ok) "PDF salvo no aparelho." else "Não foi possível salvar o PDF.") }
+        }
     }
 
     fun salvarRascunho() = persistir(finalizar = false)

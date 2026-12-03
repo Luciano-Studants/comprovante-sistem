@@ -112,9 +112,9 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         composable("vendas/form?id={id}", arguments = argId) {
             VendaFormScreen(
                 onVoltar = { nav.popBackStack() },
-                onFinalizada = { id ->
-                    nav.navigate("vendas/detalhe/$id") { popUpTo("vendas?filtro={filtro}") }
-                },
+                onDetalhe = { id -> nav.navigate("vendas/detalhe/$id") },
+                onNovoCliente = { nav.navigate("clientes/form") },
+                onInicio = { nav.popBackStack("home", false) },
             )
         }
         composable(

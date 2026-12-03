@@ -10,6 +10,7 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 data class ClienteForm(
     val id: String? = null,
@@ -38,6 +39,21 @@ class ClienteRepository @Inject constructor(
     fun buscar(termo: String): Flow<List<ClienteEntity>> = dao.buscar(termo)
 
     suspend fun obter(id: String): ClienteEntity? = dao.obter(id)
+
+    /** Cliente genérico para vendas rápidas, criado na primeira vez que for usado. */
+    suspend fun clienteAvulso(): ClienteEntity {
+        val nome = "Cliente avulso"
+        dao.buscar(nome).first().firstOrNull { it.nome == nome }?.let { return it }
+        val novo = ClienteEntity(
+            id = UUID.randomUUID().toString(),
+            nome = nome,
+            telefone = "",
+            criadoEm = Instant.now().toString(),
+            dispositivoId = dispositivo.id,
+        )
+        dao.inserir(novo)
+        return novo
+    }
 
     suspend fun salvar(form: ClienteForm, ignorarDuplicidade: Boolean = false): ResultadoSalvarCliente {
         val erros = mutableMapOf<String, String>()
