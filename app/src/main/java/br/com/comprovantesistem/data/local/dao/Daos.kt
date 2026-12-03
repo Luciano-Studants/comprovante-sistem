@@ -376,6 +376,22 @@ interface RelatorioDao {
     )
     suspend fun itensVendidos(inicio: String, fim: String): List<ItemVendidoLinha>
 
+    /** Custos de compra de todos os produtos (só compras ativas), do mais recente para o mais antigo. */
+    @Query(
+        """
+        SELECT h.produto_id AS produtoId, h.custo_unit_cent AS custoUnitCent, h.data_vigencia AS dataVigencia
+        FROM custo_produto_historico h
+        JOIN compra_item i ON i.id = h.compra_item_id
+        JOIN compra c ON c.id = i.compra_id
+        WHERE c.situacao = 'ativa'
+        ORDER BY h.data_vigencia DESC, h.criado_em DESC
+        """,
+    )
+    suspend fun historicoCustos(): List<HistoricoCustoLinha>
+
+    @Query("SELECT frete_cent AS freteCent, total_cent AS totalCent FROM compra WHERE situacao = 'ativa' ORDER BY data_compra DESC, criado_em DESC")
+    suspend fun comprasAtivas(): List<CompraFreteLinha>
+
     @Query("SELECT COALESCE(SUM(valor_cent), 0) FROM recebimento WHERE data_efetiva BETWEEN :inicio AND :fim")
     suspend fun recebido(inicio: String, fim: String): Long
 
@@ -384,3 +400,7 @@ interface RelatorioDao {
 }
 
 data class ItemVendidoLinha(val qtdMilli: Long, val custoUnitCent: Long?)
+
+data class HistoricoCustoLinha(val produtoId: String, val custoUnitCent: Long, val dataVigencia: String)
+
+data class CompraFreteLinha(val freteCent: Long, val totalCent: Long)
