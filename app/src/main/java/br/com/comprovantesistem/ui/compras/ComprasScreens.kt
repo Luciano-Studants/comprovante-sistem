@@ -1,5 +1,10 @@
 package br.com.comprovantesistem.ui.compras
 
+import br.com.comprovantesistem.ui.tema.Cores
+import br.com.comprovantesistem.ui.componentes.ChipFiltro
+import br.com.comprovantesistem.ui.componentes.Card
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -118,65 +123,82 @@ fun CompraFormScreen(
 
     if (e.salvo && e.variacoes.isEmpty()) LaunchedEffect(Unit) { onVoltar() }
 
-    Tela("Registrar compra", onVoltar) { padding ->
+    var maisCustos by remember { mutableStateOf(false) }
+    Tela(
+        "Comprar mercadoria",
+        onVoltar,
+        ajuda = "Registre o que você comprou para revender. O app soma frete e descontos e mostra o custo real de cada produto, para você saber o preço certo de venda.",
+    ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            CampoData(f.data, { v -> vm.alterar { it.copy(data = v) } }, "Data da compra (DD/MM/AAAA)")
-            Text("Fornecedor (opcional)", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("De quem comprou?", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 fornecedores.forEach { fo ->
-                    FilterChip(
-                        selected = f.fornecedorId == fo.id,
-                        onClick = { vm.alterar { it.copy(fornecedorId = if (it.fornecedorId == fo.id) null else fo.id) } },
-                        label = { Text(fo.nome) },
-                    )
+                    ChipFiltro(fo.nome, f.fornecedorId == fo.id) { vm.alterar { it.copy(fornecedorId = if (it.fornecedorId == fo.id) null else fo.id) } }
                 }
+                ChipFiltro("+ Novo", false) { dialogoFornecedor = true }
             }
-            OutlinedButton(onClick = { dialogoFornecedor = true }) { Text("Novo fornecedor") }
+            CampoData(f.data, { v -> vm.alterar { it.copy(data = v) } }, "Data da compra (DD/MM/AAAA)")
 
-            Text("Produtos comprados *", style = MaterialTheme.typography.titleSmall)
+            Text("O que comprou?", style = MaterialTheme.typography.titleSmall)
             f.itens.forEachIndexed { i, item ->
                 val calc = e.previa?.itens?.getOrNull(i)
-                Column {
-                    Text("${Numeros.milliParaCampo(item.qtdMilli)} x ${item.nome} a ${Dinheiro.formatar(item.precoCent)}" +
-                        if (item.descontoCent > 0) " (desconto ${Dinheiro.formatar(item.descontoCent)})" else "")
-                    calc?.let { Text("Custo real: ${Dinheiro.formatar(it.custoUnitCent)} por unidade", style = MaterialTheme.typography.bodySmall) }
-                    TextButton(onClick = { vm.removerItem(item.produtoId) }) { Text("Remover") }
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(item.nome, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "${Numeros.milliParaCampo(item.qtdMilli)} × ${Dinheiro.formatar(item.precoCent)}" +
+                                    if (item.descontoCent > 0) " (desconto ${Dinheiro.formatar(item.descontoCent)})" else "",
+                                style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario,
+                            )
+                            calc?.let { Text("Custo real: ${Dinheiro.formatar(it.custoUnitCent)} cada", style = MaterialTheme.typography.bodySmall, color = Cores.Azul) }
+                        }
+                        TextButton(onClick = { vm.removerItem(item.produtoId) }) { Text("Tirar") }
+                    }
                 }
             }
-            OutlinedButton(onClick = { dialogoItem = true }) { Text("Adicionar produto") }
+            OutlinedButton(onClick = { dialogoItem = true }, modifier = Modifier.fillMaxWidth()) { Text("Adicionar produto") }
 
-            Text("Custos de entrada e descontos", style = MaterialTheme.typography.titleSmall)
-            CampoTexto(f.frete, { v -> vm.alterar { it.copy(frete = v) } }, "Frete (R$)", teclado = KeyboardType.Decimal)
-            CampoTexto(f.seguro, { v -> vm.alterar { it.copy(seguro = v) } }, "Seguro (R$)", teclado = KeyboardType.Decimal)
-            CampoTexto(f.outros, { v -> vm.alterar { it.copy(outros = v) } }, "Impostos e outros custos de entrada (R$)", teclado = KeyboardType.Decimal)
-            CampoTexto(f.descontoGeral, { v -> vm.alterar { it.copy(descontoGeral = v) } }, "Desconto geral da compra (R$)", teclado = KeyboardType.Decimal)
-            Text("Como ratear estes valores entre os produtos", style = MaterialTheme.typography.bodySmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CriterioRateio.entries.forEach { c ->
-                    FilterChip(selected = f.criterio == c, onClick = { vm.alterar { it.copy(criterio = c) } }, label = { Text(c.rotulo) })
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Frete e desconto", style = MaterialTheme.typography.titleSmall)
+                    CampoTexto(f.frete, { v -> vm.alterar { it.copy(frete = v) } }, "Frete (R$)", teclado = KeyboardType.Decimal)
+                    CampoTexto(f.descontoGeral, { v -> vm.alterar { it.copy(descontoGeral = v) } }, "Desconto na compra (R$)", teclado = KeyboardType.Decimal)
+                    TextButton(onClick = { maisCustos = !maisCustos }) { Text(if (maisCustos) "Menos opções" else "Mais custos (seguro, impostos, rateio)") }
+                    if (maisCustos) {
+                        CampoTexto(f.seguro, { v -> vm.alterar { it.copy(seguro = v) } }, "Seguro (R$)", teclado = KeyboardType.Decimal)
+                        CampoTexto(f.outros, { v -> vm.alterar { it.copy(outros = v) } }, "Impostos e outros custos (R$)", teclado = KeyboardType.Decimal)
+                        Text("Como dividir frete e desconto entre os produtos", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CriterioRateio.entries.forEach { c -> ChipFiltro(c.rotulo, f.criterio == c) { vm.alterar { it.copy(criterio = c) } } }
+                        }
+                    }
                 }
             }
 
-            Text("Lançar também em Gastos?", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(null to "Não", SituacaoLancamento.PENDENTE to "Conta a pagar", SituacaoLancamento.PAGA to "Já paga").forEach { (s, rot) ->
-                    FilterChip(selected = f.lancarGasto == s, onClick = { vm.alterar { it.copy(lancarGasto = s) } }, label = { Text(rot) })
+            Text("Essa compra já foi paga?", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(SituacaoLancamento.PAGA to "Já paguei", SituacaoLancamento.PENDENTE to "Vou pagar depois", null to "Não registrar como conta").forEach { (sit, rot) ->
+                    ChipFiltro(rot, f.lancarGasto == sit) { vm.alterar { it.copy(lancarGasto = sit) } }
                 }
             }
-            CampoTexto(f.observacoes, { v -> vm.alterar { it.copy(observacoes = v) } }, "Observações", linhas = 2)
+            CampoTexto(f.observacoes, { v -> vm.alterar { it.copy(observacoes = v) } }, "Observações (opcional)", linhas = 2)
 
             e.previa?.let {
-                HorizontalDivider()
-                Text("Itens: ${Dinheiro.formatar(it.subtotalLiquidoCent)} + custos de entrada ${Dinheiro.formatar(it.entradaTotalCent)}" +
-                    " − desconto ${Dinheiro.formatar(it.descontoGeralCent)}")
-                Text("Total da compra: ${Dinheiro.formatar(it.totalCent)}", style = MaterialTheme.typography.titleMedium)
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Custo real da compra", style = MaterialTheme.typography.labelMedium, color = Cores.TextoSecundario)
+                        Text("Produtos ${Dinheiro.formatar(it.subtotalLiquidoCent)} + frete e custos ${Dinheiro.formatar(it.entradaTotalCent)} − desconto ${Dinheiro.formatar(it.descontoGeralCent)}", style = MaterialTheme.typography.bodySmall)
+                        Text(Dinheiro.formatar(it.totalCent), style = MaterialTheme.typography.headlineSmall, color = Cores.Azul)
+                    }
+                }
             }
-            e.erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            e.erro?.let { Text(it, color = Cores.Vermelho) }
             Button(onClick = vm::salvar, enabled = f.itens.isNotEmpty() && e.previa != null, modifier = Modifier.fillMaxWidth()) {
-                Text("Salvar compra")
+                Text("Guardar compra")
             }
         }
     }

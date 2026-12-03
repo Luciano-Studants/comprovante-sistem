@@ -1,5 +1,10 @@
 package br.com.comprovantesistem.ui.gastos
 
+import br.com.comprovantesistem.ui.tema.Cores
+import br.com.comprovantesistem.ui.componentes.Segmentado
+import br.com.comprovantesistem.ui.componentes.ChipFiltro
+import br.com.comprovantesistem.ui.componentes.Card
+import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -213,77 +218,83 @@ fun GastoFormScreen(
     val f = e.form
     val paga = f.situacao == SituacaoLancamento.PAGA
 
-    Tela("Novo gasto", onVoltar) { padding ->
+    var maisDetalhes by remember { mutableStateOf(false) }
+    val repete = (f.repeticoes.toIntOrNull() ?: 1) > 1
+    Tela(
+        "Pagar uma conta",
+        onVoltar,
+        ajuda = "Anote uma conta que você pagou ou vai pagar: aluguel, luz, internet, fornecedor... Se ela se repete todo mês, ligue \"Repetir todo mês\".",
+    ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Categoria *", style = MaterialTheme.typography.titleSmall)
-            TipoGasto.TODOS.forEach { tipo ->
-                val doTipo = categorias.filter { it.tipo == tipo && it.ativa }
-                if (doTipo.isNotEmpty()) {
-                    Text(TipoGasto.rotulo(tipo), style = MaterialTheme.typography.bodySmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        doTipo.forEach { c ->
-                            FilterChip(selected = f.categoriaId == c.id, onClick = { vm.alterar { it.copy(categoriaId = c.id) } }, label = { Text(c.nome) })
-                        }
-                    }
+            Text("Que conta é essa?", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                categorias.filter { it.ativa }.forEach { c ->
+                    ChipFiltro(c.nome, f.categoriaId == c.id) { vm.alterar { it.copy(categoriaId = c.id) } }
                 }
+                ChipFiltro("+ Outra", false) { dialogoCategoria = true }
             }
-            e.erros["categoria"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            OutlinedButton(onClick = { dialogoCategoria = true }) { Text("Nova categoria") }
+            e.erros["categoria"]?.let { Text(it, color = Cores.Vermelho) }
 
-            CampoTexto(f.descricao, { v -> vm.alterar { it.copy(descricao = v) } }, "Descrição *", e.erros["descricao"])
-            CampoTexto(f.valor, { v -> vm.alterar { it.copy(valor = v) } }, "Valor (R$) *", e.erros["valor"], KeyboardType.Decimal)
-
-            Text("Situação", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    SituacaoLancamento.PENDENTE to "A pagar",
-                    SituacaoLancamento.PAGA to "Já pago",
-                    SituacaoLancamento.PREVISTA to "Previsto (estimativa)",
-                ).forEach { (s, rot) ->
-                    FilterChip(selected = f.situacao == s, onClick = { vm.alterar { it.copy(situacao = s) } }, label = { Text(rot) })
-                }
-            }
-            CampoData(f.competencia, { v -> vm.alterar { it.copy(competencia = v) } }, "Mês de competência (DD/MM/AAAA)", e.erros["competencia"])
+            CampoTexto(f.valor, { v -> vm.alterar { it.copy(valor = v) } }, "Valor (R$)", e.erros["valor"], KeyboardType.Decimal)
+            Segmentado(listOf("Já paguei", "Vou pagar depois"), if (paga) 0 else 1, { i ->
+                vm.alterar { it.copy(situacao = if (i == 0) SituacaoLancamento.PAGA else SituacaoLancamento.PENDENTE) }
+            })
             CampoData(
                 f.vencimento, { v -> vm.alterar { it.copy(vencimento = v) } },
-                if (paga) "Data do pagamento (DD/MM/AAAA)" else "Vencimento (DD/MM/AAAA)", e.erros["vencimento"],
+                if (paga) "Paguei em (DD/MM/AAAA)" else "Vence em (DD/MM/AAAA)", e.erros["vencimento"],
             )
             if (paga) {
-                Text("Forma de pagamento (opcional)", style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Como pagou?", style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     formas.forEach { fp ->
-                        FilterChip(
-                            selected = f.formaId == fp.id,
-                            onClick = { vm.alterar { it.copy(formaId = if (it.formaId == fp.id) null else fp.id) } },
-                            label = { Text(fp.nome) },
-                        )
+                        ChipFiltro(fp.nome, f.formaId == fp.id) { vm.alterar { it.copy(formaId = if (it.formaId == fp.id) null else fp.id) } }
                     }
                 }
             } else {
-                CampoTexto(
-                    f.repeticoes, { v -> vm.alterar { it.copy(repeticoes = v) } },
-                    "Repetir por quantos meses? (1 = não repetir)", e.erros["repeticoes"], KeyboardType.Number,
-                )
-            }
-            e.erros["situacao"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            e.erros["forma"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-
-            Text("Fornecedor (opcional)", style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                fornecedores.forEach { fo ->
-                    FilterChip(
-                        selected = f.fornecedorId == fo.id,
-                        onClick = { vm.alterar { it.copy(fornecedorId = if (it.fornecedorId == fo.id) null else fo.id) } },
-                        label = { Text(fo.nome) },
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Repetir todo mês", style = MaterialTheme.typography.titleSmall)
+                            Text("Para contas fixas, como aluguel e internet", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+                        }
+                        Switch(checked = repete, onCheckedChange = { on -> vm.alterar { it.copy(repeticoes = if (on) "12" else "1") } })
+                    }
+                }
+                if (repete) {
+                    CampoTexto(
+                        f.repeticoes, { v -> vm.alterar { it.copy(repeticoes = v) } },
+                        "Por quantos meses?", e.erros["repeticoes"], KeyboardType.Number,
                     )
                 }
             }
-            OutlinedButton(onClick = { dialogoFornecedor = true }) { Text("Novo fornecedor") }
-            CampoTexto(f.observacoes, { v -> vm.alterar { it.copy(observacoes = v) } }, "Observações", linhas = 2)
-            Button(onClick = vm::salvar, modifier = Modifier.fillMaxWidth()) { Text("Salvar") }
+            e.erros["situacao"]?.let { Text(it, color = Cores.Vermelho) }
+            e.erros["forma"]?.let { Text(it, color = Cores.Vermelho) }
+            e.erros["descricao"]?.let { Text(it, color = Cores.Vermelho) }
+            e.erros["competencia"]?.let { Text(it, color = Cores.Vermelho) }
+
+            TextButton(onClick = { maisDetalhes = !maisDetalhes }) { Text(if (maisDetalhes) "Menos detalhes" else "Mais detalhes (nome, fornecedor, observação)") }
+            if (maisDetalhes) {
+                CampoTexto(f.descricao, { v -> vm.alterar { it.copy(descricao = v) } }, "Nome da conta (opcional)")
+                Text("Fornecedor", style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    fornecedores.forEach { fo ->
+                        ChipFiltro(fo.nome, f.fornecedorId == fo.id) { vm.alterar { it.copy(fornecedorId = if (it.fornecedorId == fo.id) null else fo.id) } }
+                    }
+                    ChipFiltro("+ Novo", false) { dialogoFornecedor = true }
+                }
+                CampoTexto(f.observacoes, { v -> vm.alterar { it.copy(observacoes = v) } }, "Observações", linhas = 2)
+            }
+            Button(
+                onClick = {
+                    val nomeCat = categorias.firstOrNull { it.id == f.categoriaId }?.nome
+                    vm.alterar { it.copy(descricao = it.descricao.ifBlank { nomeCat.orEmpty() }, competencia = it.vencimento) }
+                    vm.salvar()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (paga) "Registrar pagamento" else "Guardar conta") }
         }
     }
 
