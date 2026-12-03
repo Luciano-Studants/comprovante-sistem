@@ -39,3 +39,8 @@ Marque cada item; anote qualquer divergência com o passo em que ocorreu.
 - [ ] "Quitada" só aparece com saldo zero.
 - [ ] Mensagem ao cliente: texto sugerido, editável, copiar e compartilhar; fica registrada como preparada/compartilhada.
 - [ ] Histórico do cliente: totais vendido/recebido/em aberto/vencido e indicador conferem com as vendas.
+
+
+## Login local desligado nos testes
+
+Enquanto o sistema está em teste, o login local está **desligado** (`ConfiguracaoApp.LOGIN_LOCAL = false`): o app abre direto na tela inicial e não há botão "Bloquear o app". Todo o código do login foi mantido; para reativar antes da publicação, mude a chave para `true`. Pule os itens de login/bloqueio do roteiro de aceite enquanto estiver desligado.

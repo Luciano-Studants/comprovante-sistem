@@ -71,7 +71,7 @@ class PrecificacaoViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val p = parametrosRepo.atual().first()
-            val fixasMes = gastos.fixasDoMes(YearMonth.now())
+            val fixasMes = gastos.fixasDoMes(YearMonth.from(br.com.comprovantesistem.domain.Datas.hoje()))
             val fixas = p.fixasMensaisCent ?: fixasMes
             _estado.update {
                 it.copy(
@@ -156,7 +156,7 @@ class ParametrosPrecificacaoViewModel @Inject constructor(
                 margem = Numeros.basisPointsParaCampo(p.margemDesejadaBp),
                 volume = Numeros.milliParaCampo(p.volumePrevistoMilli),
                 fixas = p.fixasMensaisCent?.let { Dinheiro.paraCampo(it) }.orEmpty(),
-                fixasDoMesCent = gastos.fixasDoMes(YearMonth.now()),
+                fixasDoMesCent = gastos.fixasDoMes(YearMonth.from(br.com.comprovantesistem.domain.Datas.hoje())),
             )
         }
     }

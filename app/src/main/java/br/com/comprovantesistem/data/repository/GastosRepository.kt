@@ -99,11 +99,11 @@ class GastosRepository @Inject constructor(
     suspend fun obter(id: String): LancamentoEntity? = lancamentoDao.obter(id)
 
     /** Se já nasce pago, [dataPagamentoInicial] é a data em que foi pago. */
-    suspend fun criar(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = LocalDate.now()): ResultadoGasto =
+    suspend fun criar(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = br.com.comprovantesistem.domain.Datas.hoje()): ResultadoGasto =
         criarComIds(d, dataPagamentoInicial).first
 
     /** Igual a [criar], devolvendo também os ids dos lançamentos gerados. */
-    suspend fun criarComIds(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = LocalDate.now()): Pair<ResultadoGasto, List<String>> = db.withTransaction {
+    suspend fun criarComIds(d: LancamentoParaSalvar, dataPagamentoInicial: LocalDate = br.com.comprovantesistem.domain.Datas.hoje()): Pair<ResultadoGasto, List<String>> = db.withTransaction {
         val erros = buildMap {
             if (d.categoriaId == null || categoriaDao.obter(d.categoriaId) == null) put("categoria", "Escolha a categoria.")
             if (d.descricao.isBlank()) put("descricao", "Informe a descrição.")

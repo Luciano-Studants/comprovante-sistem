@@ -53,7 +53,7 @@ class GastosViewModel @Inject constructor(
     private val repo: GastosRepository,
     formasRepo: FormaPagamentoRepository,
 ) : ViewModel() {
-    private val _mes = MutableStateFlow(YearMonth.now())
+    private val _mes = MutableStateFlow(YearMonth.from(br.com.comprovantesistem.domain.Datas.hoje()))
     val mensagem = MutableStateFlow<String?>(null)
 
     init {
@@ -86,7 +86,7 @@ class GastosViewModel @Inject constructor(
         }
     }.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000),
-        EstadoGastos(YearMonth.now(), CalculoGastos.resumir(emptyList(), LocalDate.now()), emptyList(), 0, 0),
+        EstadoGastos(YearMonth.from(br.com.comprovantesistem.domain.Datas.hoje()), CalculoGastos.resumir(emptyList(), br.com.comprovantesistem.domain.Datas.hoje()), emptyList(), 0, 0),
     )
 
     val formas: StateFlow<List<FormaPagamentoEntity>> = formasRepo.listarTodas()
