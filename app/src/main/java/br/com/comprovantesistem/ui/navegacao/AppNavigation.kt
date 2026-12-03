@@ -20,6 +20,7 @@ import br.com.comprovantesistem.ui.gastos.GastosScreen
 import br.com.comprovantesistem.ui.home.HomeScreen
 import br.com.comprovantesistem.ui.precificacao.ParametrosPrecificacaoScreen
 import br.com.comprovantesistem.ui.precificacao.PrecificacaoScreen
+import br.com.comprovantesistem.ui.relatorios.RelatoriosScreen
 import br.com.comprovantesistem.ui.loja.LojaPerfilScreen
 import br.com.comprovantesistem.ui.produtos.ProdutoFormScreen
 import br.com.comprovantesistem.ui.produtos.ProdutosScreen
@@ -48,6 +49,7 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
                 onGastos = { nav.navigate("gastos") },
                 onCompras = { nav.navigate("compras") },
                 onPrecificacao = { nav.navigate("precificacao") },
+                onRelatorios = { nav.navigate("relatorios") },
                 onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
@@ -124,6 +126,7 @@ fun AppNavigation(onBloquear: () -> Unit = {}) {
             "precificacao?id={id}",
             arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { PrecificacaoScreen(onVoltar = { nav.popBackStack() }, onParametros = { nav.navigate("precificacao/parametros") }) }
+        composable("relatorios") { RelatoriosScreen(onVoltar = { nav.popBackStack() }) }
         composable("precificacao/parametros") { ParametrosPrecificacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("compras") { ComprasScreen(onVoltar = { nav.popBackStack() }, onNova = { nav.navigate("compras/form") }) }
         composable("compras/form") { CompraFormScreen(onVoltar = { nav.popBackStack() }) }

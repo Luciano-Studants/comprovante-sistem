@@ -359,3 +359,28 @@ interface ParametrosPrecificacaoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun salvar(parametros: ParametrosPrecificacaoEntity)
 }
+
+
+/** Consultas só de leitura para os relatórios. */
+@Dao
+interface RelatorioDao {
+    @Query("SELECT total_cent FROM venda WHERE status IN ('ativa', 'concluida') AND data_venda BETWEEN :inicio AND :fim")
+    suspend fun totaisVendas(inicio: String, fim: String): List<Long>
+
+    @Query(
+        """
+        SELECT i.qtd_milli AS qtdMilli, i.custo_unit_cent AS custoUnitCent FROM item_venda i
+        JOIN venda v ON v.id = i.venda_id
+        WHERE v.status IN ('ativa', 'concluida') AND v.data_venda BETWEEN :inicio AND :fim
+        """,
+    )
+    suspend fun itensVendidos(inicio: String, fim: String): List<ItemVendidoLinha>
+
+    @Query("SELECT COALESCE(SUM(valor_cent), 0) FROM recebimento WHERE data_efetiva BETWEEN :inicio AND :fim")
+    suspend fun recebido(inicio: String, fim: String): Long
+
+    @Query("SELECT COALESCE(SUM(valor_cent), 0) FROM estorno_ajuste WHERE tipo = 'estorno_recebimento' AND data_operacao BETWEEN :inicio AND :fim")
+    suspend fun estornado(inicio: String, fim: String): Long
+}
+
+data class ItemVendidoLinha(val qtdMilli: Long, val custoUnitCent: Long?)

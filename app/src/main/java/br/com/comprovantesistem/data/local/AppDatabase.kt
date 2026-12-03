@@ -14,6 +14,7 @@ import br.com.comprovantesistem.data.local.dao.FormaPagamentoDao
 import br.com.comprovantesistem.data.local.dao.ItemVendaDao
 import br.com.comprovantesistem.data.local.dao.LojaPerfilDao
 import br.com.comprovantesistem.data.local.dao.ParametrosPrecificacaoDao
+import br.com.comprovantesistem.data.local.dao.RelatorioDao
 import br.com.comprovantesistem.data.local.dao.MensagemClienteDao
 import br.com.comprovantesistem.data.local.dao.ProdutoDao
 import br.com.comprovantesistem.data.local.dao.RecebimentoDao
@@ -83,6 +84,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lancamentoDao(): LancamentoDao
     abstract fun compraDao(): CompraDao
     abstract fun parametrosPrecificacaoDao(): ParametrosPrecificacaoDao
+    abstract fun relatorioDao(): RelatorioDao
 
     companion object {
         const val NOME = "comprovante.db"
