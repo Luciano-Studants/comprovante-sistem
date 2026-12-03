@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.material3.MaterialTheme
+import br.com.comprovantesistem.ui.tema.CadernetaTema
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.comprovantesistem.ui.acesso.AcessoScreen
@@ -20,10 +20,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            CadernetaTema {
                 if (!ConfiguracaoApp.LOGIN_LOCAL) {
                     AppNavigation()
-                    return@MaterialTheme
+                    return@CadernetaTema
                 }
                 val estado by acesso.estado.collectAsStateWithLifecycle()
                 if (estado.fase == FaseAcesso.LIBERADO) {

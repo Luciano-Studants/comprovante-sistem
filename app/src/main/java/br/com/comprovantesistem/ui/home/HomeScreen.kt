@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import br.com.comprovantesistem.ui.componentes.Button
+import br.com.comprovantesistem.ui.componentes.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,7 +27,7 @@ fun HomeScreen(
     onAtualizacao: () -> Unit = {},
     onBloquear: (() -> Unit)? = null,
 ) {
-    Tela("Comprovante Sistem") { padding ->
+    Tela("Caderneta") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

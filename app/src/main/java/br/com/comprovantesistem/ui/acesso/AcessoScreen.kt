@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import br.com.comprovantesistem.ui.componentes.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -45,7 +45,7 @@ fun AcessoScreen(estado: EstadoAcesso, vm: AcessoViewModel) {
     var confirmacao by remember { mutableStateOf("") }
     val criando = estado.fase == FaseAcesso.CRIAR
 
-    Tela(if (criando) "Criar acesso" else "Comprovante Sistem") { padding ->
+    Tela(if (criando) "Criar acesso" else "Caderneta") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
