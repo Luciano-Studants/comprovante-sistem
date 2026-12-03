@@ -55,6 +55,9 @@ import br.com.comprovantesistem.domain.validacao.Telefone
 import br.com.comprovantesistem.ui.componentes.CampoData
 import br.com.comprovantesistem.ui.componentes.CampoTexto
 import br.com.comprovantesistem.ui.componentes.Tela
+import br.com.comprovantesistem.ui.componentes.Etiqueta
+import br.com.comprovantesistem.ui.componentes.TipoEtiqueta
+import br.com.comprovantesistem.ui.tema.Cores
 
 private fun rotuloStatus(status: String) = when (status) {
     Status.RASCUNHO -> "Rascunho"
@@ -126,7 +129,7 @@ private enum class DialogoDetalhe { Receber, Ajuste, Cancelar }
 
 private fun rotuloCorrecao(e: EstornoAjusteEntity) = when (e.tipo) {
     TipoEstorno.CANCELAMENTO_VENDA -> "Cancelamento da venda"
-    TipoEstorno.ESTORNO_RECEBIMENTO -> "Estorno de recebimento"
+    TipoEstorno.ESTORNO_RECEBIMENTO -> "Recebimento desfeito"
     TipoEstorno.ABATIMENTO -> "Abatimento"
     TipoEstorno.AJUSTE -> if (e.sentido == "debito") "Ajuste a débito (aumenta o saldo)" else "Ajuste a crédito (reduz o saldo)"
     else -> e.tipo
@@ -145,13 +148,17 @@ fun VendaDetalheScreen(
     val registradas by vm.mensagensRegistradas.collectAsStateWithLifecycle()
     var recebimentoParaEstornar by remember { mutableStateOf<RecebimentoEntity?>(null) }
 
-    Tela("Detalhe da venda", onVoltar) { padding ->
+    Tela(
+        "Detalhe da venda",
+        onVoltar,
+        ajuda = "Aqui você vê tudo desta venda: o que foi vendido, as parcelas e o que já foi recebido. Use os botões de baixo para receber, enviar o comprovante ou corrigir algo.",
+    ) { padding ->
         val d = e.detalhe
         Column(
-            modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            e.mensagem?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+            e.mensagem?.let { Text(it, color = Cores.Verde) }
             when {
                 e.carregando -> Text("Carregando...")
                 d == null -> Text("Venda não encontrada.")
@@ -160,102 +167,122 @@ fun VendaDetalheScreen(
                     val r = d.resumo
                     val cancelada = v.status == Status.CANCELADA
                     val saldoAReceber = if (cancelada) 0L else maxOf(r.saldoCent, 0L)
-                    Text("Venda ${v.numeroOficial ?: v.numeroLocal}", style = MaterialTheme.typography.titleLarge)
-                    Text("Cliente: ${d.cliente?.nome ?: "—"}")
-                    Text("Data: ${Datas.isoParaTela(v.dataVenda)}")
-                    Text("Status da venda: ${rotuloStatus(v.status)}")
-                    HorizontalDivider()
-                    Text("Itens", style = MaterialTheme.typography.titleMedium)
-                    d.itens.forEach { i ->
-                        Text(
-                            "${Numeros.milliParaCampo(i.qtdMilli)} x ${i.descricao} — ${Dinheiro.formatar(i.totalItemCent)}" +
-                                if (i.descontoItemCent > 0) " (desc. item ${Dinheiro.formatar(i.descontoItemCent)})" else "",
-                        )
-                    }
-                    HorizontalDivider()
-                    Text("Subtotal: ${Dinheiro.formatar(v.subtotalCent)}")
-                    Text("Desconto geral: ${Dinheiro.formatar(v.descontoGeralCent)}")
-                    Text("Total: ${Dinheiro.formatar(v.totalCent)}", style = MaterialTheme.typography.titleMedium)
-                    HorizontalDivider()
-                    Text("Financeiro", style = MaterialTheme.typography.titleMedium)
-                    if (cancelada) {
-                        Text("Venda cancelada: nada mais a receber.")
-                        Text("Recebido (líquido de estornos): ${Dinheiro.formatar(r.recebidoLiquidoCent)}")
-                        if (r.recebidoLiquidoCent > 0) {
-                            Text(
-                                "Há valores recebidos nesta venda. Se for devolver ao cliente, registre o estorno do recebimento.",
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    } else {
-                        Text("Situação: ${rotuloSituacao(r.situacao)}" + if (r.temVencidos) " · com vencidos" else "")
-                        Text("Recebido: ${Dinheiro.formatar(r.recebidoLiquidoCent)}")
-                        if (r.ajustesLiquidosCent != 0L) Text("Abatimentos/ajustes: ${Dinheiro.formatar(r.ajustesLiquidosCent)}")
-                        Text("Saldo: ${Dinheiro.formatar(saldoAReceber)}", style = MaterialTheme.typography.titleSmall)
-                        if (r.temVencidos) {
-                            Text("Vencido: ${Dinheiro.formatar(r.vencidoCent)} (${r.vencimentosAtrasados} parcela(s), maior atraso ${r.maiorAtrasoDias} dia(s))")
+                    val pago = if (cancelada) 0L else (v.totalCent - saldoAReceber).coerceAtLeast(0)
+                    val hoje = Datas.hoje().toString()
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("Venda ${v.numeroOficial ?: v.numeroLocal}", style = MaterialTheme.typography.titleMedium)
+                                when {
+                                    cancelada -> Etiqueta("Cancelada", TipoEtiqueta.ATENCAO)
+                                    saldoAReceber <= 0 -> Etiqueta("Paga", TipoEtiqueta.OK)
+                                    r.temVencidos -> Etiqueta("Atrasada", TipoEtiqueta.ATRASO)
+                                    else -> Etiqueta("A receber", TipoEtiqueta.AGUARDA)
+                                }
+                            }
+                            Text("${d.cliente?.nome ?: "—"} · ${Datas.isoParaTela(v.dataVenda)}", color = Cores.TextoSecundario)
+                            Text(Dinheiro.formatar(v.totalCent), style = MaterialTheme.typography.headlineSmall)
+                            if (cancelada) {
+                                Text("Venda cancelada: nada mais a receber.")
+                                if (r.recebidoLiquidoCent > 0) {
+                                    Text(
+                                        "Já entraram ${Dinheiro.formatar(r.recebidoLiquidoCent)} nesta venda. Se for devolver ao cliente, use \"Desfazer um recebimento\".",
+                                        color = Cores.Vermelho,
+                                    )
+                                }
+                            } else {
+                                Text("Recebido ${Dinheiro.formatar(pago)} · Falta ${Dinheiro.formatar(saldoAReceber)}", color = Cores.TextoSecundario)
+                                if (r.temVencidos) {
+                                    Text("Atrasado: ${Dinheiro.formatar(r.vencidoCent)} (${r.vencimentosAtrasados} parcela(s), há ${r.maiorAtrasoDias} dia(s))", color = Cores.Vermelho)
+                                }
+                            }
                         }
                     }
-                    Text("Parcelas", style = MaterialTheme.typography.titleSmall)
-                    d.vencimentos.forEach { p ->
-                        Text("${p.numeroParcela}. ${Datas.isoParaTela(p.dataPrevista)} — ${Dinheiro.formatar(p.valorCent)}")
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Produtos", style = MaterialTheme.typography.titleSmall)
+                            d.itens.forEach { i ->
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("${Numeros.milliParaCampo(i.qtdMilli)} × ${i.descricao}", modifier = Modifier.weight(1f))
+                                    Text(Dinheiro.formatar(i.totalItemCent), style = MaterialTheme.typography.titleSmall)
+                                }
+                            }
+                            if (v.descontoGeralCent > 0) Text("Desconto: ${Dinheiro.formatar(v.descontoGeralCent)}", color = Cores.Verde)
+                        }
                     }
-
-                    if (d.recebimentos.isNotEmpty()) {
-                        HorizontalDivider()
-                        Text("Recebimentos", style = MaterialTheme.typography.titleMedium)
-                        d.recebimentos.forEach { x ->
-                            val estornado = d.estornadoPorRecebimento[x.id] ?: 0L
-                            val restante = x.valorCent - estornado
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("${Datas.isoParaTela(x.dataEfetiva)} — ${Dinheiro.formatar(x.valorCent)}")
-                                    x.referencia?.let { Text("Ref.: $it", style = MaterialTheme.typography.bodySmall) }
-                                    if (estornado > 0) {
-                                        Text("Estornado: ${Dinheiro.formatar(estornado)}", style = MaterialTheme.typography.bodySmall)
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Parcelas", style = MaterialTheme.typography.titleSmall)
+                            var acumulado = 0L
+                            d.vencimentos.forEach { p ->
+                                acumulado += p.valorCent
+                                val paga = !cancelada && pago >= acumulado
+                                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("${p.numeroParcela}ª · ${Datas.isoParaTela(p.dataPrevista)}")
+                                        Text(Dinheiro.formatar(p.valorCent), style = MaterialTheme.typography.titleSmall)
+                                    }
+                                    when {
+                                        cancelada -> Etiqueta("Cancelada", TipoEtiqueta.ATENCAO)
+                                        paga -> Etiqueta("Paga", TipoEtiqueta.OK)
+                                        p.dataPrevista < hoje -> Etiqueta("Atrasada", TipoEtiqueta.ATRASO)
+                                        else -> Etiqueta("A receber", TipoEtiqueta.AGUARDA)
                                     }
                                 }
-                                TextButton(onClick = { vm.emitirPagamento(x.id, onComprovante) }) { Text("Comprovante") }
-                                if (restante > 0) {
-                                    TextButton(onClick = { recebimentoParaEstornar = x }) { Text("Estornar") }
+                            }
+                        }
+                    }
+                    if (d.recebimentos.isNotEmpty()) {
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Recebimentos", style = MaterialTheme.typography.titleSmall)
+                                d.recebimentos.forEach { x ->
+                                    val estornado = d.estornadoPorRecebimento[x.id] ?: 0L
+                                    val restante = x.valorCent - estornado
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text("${Datas.isoParaTela(x.dataEfetiva)} — ${Dinheiro.formatar(x.valorCent)}")
+                                            x.referencia?.let { Text("Ref.: $it", style = MaterialTheme.typography.bodySmall) }
+                                            if (estornado > 0) Text("Desfeito: ${Dinheiro.formatar(estornado)}", style = MaterialTheme.typography.bodySmall, color = Cores.Vermelho)
+                                        }
+                                        TextButton(onClick = { vm.emitirPagamento(x.id, onComprovante) }) { Text("Comprovante") }
+                                        if (restante > 0) TextButton(onClick = { recebimentoParaEstornar = x }) { Text("Desfazer") }
+                                    }
                                 }
                             }
                         }
                     }
                     if (d.estornosEAjustes.isNotEmpty()) {
-                        HorizontalDivider()
-                        Text("Correções", style = MaterialTheme.typography.titleMedium)
-                        d.estornosEAjustes.forEach { c ->
-                            Text("${Datas.isoParaTela(c.dataOperacao)} — ${rotuloCorrecao(c)}: ${Dinheiro.formatar(c.valorCent)}")
-                            Text("Motivo: ${c.motivo}", style = MaterialTheme.typography.bodySmall)
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Correções", style = MaterialTheme.typography.titleSmall)
+                                d.estornosEAjustes.forEach { c ->
+                                    Text("${Datas.isoParaTela(c.dataOperacao)} — ${rotuloCorrecao(c)}: ${Dinheiro.formatar(c.valorCent)}")
+                                    Text("Motivo: ${c.motivo}", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+                                }
+                            }
                         }
                     }
-                    v.observacoes?.let { Text("Observações: $it") }
+                    v.observacoes?.let { Text("Observações: $it", color = Cores.TextoSecundario) }
 
-                    HorizontalDivider()
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { vm.emitirVenda(onComprovante) }) { Text("Comprovante de venda") }
-                        OutlinedButton(onClick = { mostrarMensagem = true }) { Text("Mensagem ao cliente") }
+                    if (v.status == Status.ATIVA || v.status == Status.CONCLUIDA) {
+                        Button(onClick = { dialogo = DialogoDetalhe.Receber }, enabled = saldoAReceber > 0, modifier = Modifier.fillMaxWidth()) {
+                            Text("Receber uma parcela")
+                        }
                     }
+                    OutlinedButton(onClick = { vm.emitirVenda(onComprovante) }, modifier = Modifier.fillMaxWidth()) { Text("Enviar comprovante") }
+                    OutlinedButton(onClick = { mostrarMensagem = true }, modifier = Modifier.fillMaxWidth()) { Text("Mensagem ao cliente") }
                     if (registradas.isNotEmpty()) {
-                        Text("Mensagens preparadas", style = MaterialTheme.typography.titleSmall)
                         registradas.forEach { m ->
                             Text(
-                                "${rotuloTipoMensagem(m.tipo)} — ${if (m.estado == "compartilhada") "compartilhada" else "preparada"}",
-                                style = MaterialTheme.typography.bodySmall,
+                                "${rotuloTipoMensagem(m.tipo)} — ${if (m.estado == "compartilhada") "enviada" else "preparada"}",
+                                style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario,
                             )
                         }
                     }
-
                     if (v.status == Status.ATIVA || v.status == Status.CONCLUIDA) {
-                        HorizontalDivider()
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { dialogo = DialogoDetalhe.Receber }, enabled = saldoAReceber > 0) {
-                                Text("Registrar recebimento")
-                            }
-                            OutlinedButton(onClick = { dialogo = DialogoDetalhe.Ajuste }) { Text("Abatimento / ajuste") }
-                            OutlinedButton(onClick = { dialogo = DialogoDetalhe.Cancelar }) { Text("Cancelar venda") }
-                        }
+                        OutlinedButton(onClick = { dialogo = DialogoDetalhe.Ajuste }, modifier = Modifier.fillMaxWidth()) { Text("Dar desconto ou ajustar") }
+                        OutlinedButton(onClick = { dialogo = DialogoDetalhe.Cancelar }, modifier = Modifier.fillMaxWidth()) { Text("Cancelar esta venda") }
                     }
                 }
             }
@@ -342,7 +369,7 @@ private fun DialogoAjuste(
     var erro by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = aoFechar,
-        title = { Text("Abatimento / ajuste") },
+        title = { Text("Desconto ou ajuste") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -413,11 +440,11 @@ private fun DialogoEstorno(
     var erro by remember(recebimento.id) { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = aoFechar,
-        title = { Text("Estornar recebimento") },
+        title = { Text("Desfazer recebimento") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Recebimento de ${Dinheiro.formatar(recebimento.valorCent)} em ${Datas.isoParaTela(recebimento.dataEfetiva)}. Ainda estornável: ${Dinheiro.formatar(restanteCent)}.")
-                CampoTexto(valor, { valor = it; erro = null }, "Valor a estornar (R$)", teclado = KeyboardType.Decimal)
+                Text("Recebimento de ${Dinheiro.formatar(recebimento.valorCent)} em ${Datas.isoParaTela(recebimento.dataEfetiva)}. Ainda pode ser desfeito: ${Dinheiro.formatar(restanteCent)}.")
+                CampoTexto(valor, { valor = it; erro = null }, "Valor a desfazer (R$)", teclado = KeyboardType.Decimal)
                 CampoTexto(motivo, { motivo = it; erro = null }, "Justificativa *", linhas = 2)
                 erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -426,7 +453,7 @@ private fun DialogoEstorno(
             TextButton(
                 enabled = !processando,
                 onClick = { aoConfirmar(recebimento.id, valor, motivo) { msg -> if (msg == null) aoFechar() else erro = msg } },
-            ) { Text("Estornar") }
+            ) { Text("Desfazer") }
         },
         dismissButton = { TextButton(onClick = aoFechar) { Text("Cancelar") } },
     )

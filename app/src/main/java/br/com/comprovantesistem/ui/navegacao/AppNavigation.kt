@@ -26,6 +26,8 @@ import br.com.comprovantesistem.ui.produtos.ProdutoFormScreen
 import br.com.comprovantesistem.ui.vendas.VendaDetalheScreen
 import br.com.comprovantesistem.ui.vendas.VendaFormScreen
 import br.com.comprovantesistem.ui.vendas.VendasHubScreen
+import br.com.comprovantesistem.ui.vendas.ReceberQuemScreen
+import br.com.comprovantesistem.ui.vendas.ReceberRegistrarScreen
 import br.com.comprovantesistem.ui.home.DinheiroScreen
 import br.com.comprovantesistem.ui.home.MaisScreen
 import androidx.compose.foundation.layout.WindowInsets
@@ -69,7 +71,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         composable("home") {
             HomeScreen(
                 onVender = { nav.navigate("vendas/form") },
-                onReceber = { nav.navigate("vendas?filtro=receber") },
+                onReceber = { nav.navigate("receber") },
                 onPagarConta = { nav.navigate("gastos/form") },
                 onComprar = { nav.navigate("compras/form") },
                 onAvisos = { nav.navigate("alertas") },
@@ -78,7 +80,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         }
         composable("dinheiro") {
             DinheiroScreen(
-                onAReceber = { nav.navigate("vendas?filtro=receber") },
+                onAReceber = { nav.navigate("receber") },
                 onAPagar = { nav.navigate("gastos") },
                 onCompras = { nav.navigate("compras") },
                 onPrecoDeVenda = { nav.navigate("precificacao") },
@@ -117,6 +119,13 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onInicio = { nav.popBackStack("home", false) },
             )
         }
+        composable("receber") {
+            ReceberQuemScreen(onVoltar = { nav.popBackStack() }, onEscolher = { id -> nav.navigate("receber/$id") })
+        }
+        composable(
+            "receber/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { ReceberRegistrarScreen(onVoltar = { nav.popBackStack() }) }
         composable(
             "vendas/detalhe/{id}",
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
