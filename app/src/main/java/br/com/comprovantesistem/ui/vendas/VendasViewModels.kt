@@ -45,7 +45,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class VendasViewModel @Inject constructor(repo: VendaRepository) : ViewModel() {
+class VendasViewModel @Inject constructor(repo: VendaRepository, hoje: br.com.comprovantesistem.data.repository.HojeRepository) : ViewModel() {
+    val situacoes: StateFlow<Map<String, br.com.comprovantesistem.domain.hoje.SituacaoVenda>> = hoje.situacoes()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     val vendas: StateFlow<List<VendaListagem>> = repo.listagem()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }

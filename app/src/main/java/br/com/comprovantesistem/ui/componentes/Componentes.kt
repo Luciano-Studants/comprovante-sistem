@@ -2,6 +2,7 @@ package br.com.comprovantesistem.ui.componentes
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -256,4 +257,69 @@ fun CampoTexto(
         ),
         modifier = modifier,
     )
+}
+
+/** Escolha entre 2–3 opções na mesma tela (ex.: Vendas | Clientes | Produtos). */
+@Composable
+fun Segmentado(
+    opcoes: List<String>,
+    selecionado: Int,
+    aoSelecionar: (Int) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+) {
+    Row(
+        modifier = modifier.clip(RoundedCornerShape(18.dp)).background(Cores.CampoFundo).padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        opcoes.forEachIndexed { i, texto ->
+            val ativo = i == selecionado
+            Box(
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (ativo) Color.White else Color.Transparent)
+                    .clickable { aoSelecionar(i) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    texto,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (ativo) Cores.Azul else Cores.TextoSecundario,
+                )
+            }
+        }
+    }
+}
+
+/** Filtro em pílula (Todas / A receber / Atrasadas). */
+@Composable
+fun ChipFiltro(texto: String, ativo: Boolean, aoClicar: () -> Unit) {
+    Text(
+        texto,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (ativo) Color.White else Cores.TextoSecundario,
+        modifier = Modifier.heightIn(min = 40.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (ativo) Cores.Azul else Color.White)
+            .clickable { aoClicar() }
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+    )
+}
+
+/** Linha de menu com ícone, título e seta (tela "Mais"). */
+@Composable
+fun LinhaMenu(icone: ImageVector, titulo: String, detalhe: String? = null, aoClicar: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { aoClicar() }.padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Cores.AzulFundo),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icone, contentDescription = null, tint = Cores.Azul, modifier = Modifier.size(24.dp)) }
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(titulo, style = MaterialTheme.typography.titleSmall)
+            if (detalhe != null) Text(detalhe, style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+        }
+        Icon(Icones.Avancar, contentDescription = null, tint = Cores.TextoSecundario, modifier = Modifier.size(20.dp))
+    }
 }

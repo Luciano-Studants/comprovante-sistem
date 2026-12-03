@@ -31,45 +31,6 @@ import br.com.comprovantesistem.domain.validacao.Telefone
 import br.com.comprovantesistem.ui.componentes.CampoTexto
 import br.com.comprovantesistem.ui.componentes.Tela
 
-@Composable
-fun ClientesScreen(
-    onVoltar: () -> Unit,
-    onNovo: () -> Unit,
-    onAbrir: (String) -> Unit,
-    vm: ClientesViewModel = hiltViewModel(),
-) {
-    val termo by vm.termo.collectAsStateWithLifecycle()
-    val clientes by vm.clientes.collectAsStateWithLifecycle()
-    Tela(
-        titulo = "Clientes",
-        onVoltar = onVoltar,
-        acoes = { TextButton(onClick = onNovo) { Text("Novo") } },
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            CampoTexto(
-                valor = termo,
-                aoMudar = { vm.termo.value = it },
-                rotulo = "Buscar por nome ou telefone",
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            )
-            if (clientes.isEmpty()) {
-                Text("Nenhum cliente encontrado.", modifier = Modifier.padding(16.dp))
-            }
-            LazyColumn {
-                items(clientes, key = { it.id }) { c ->
-                    ListItem(
-                        headlineContent = { Text(c.nome) },
-                        supportingContent = {
-                            Text(Telefone.formatar(c.telefone) + if (c.ativo) "" else " · inativo")
-                        },
-                        modifier = Modifier.clickable { onAbrir(c.id) },
-                    )
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun ClienteFormScreen(

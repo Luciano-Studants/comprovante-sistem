@@ -72,43 +72,6 @@ private fun rotuloSituacao(s: SituacaoFinanceira) = when (s) {
 
 // ---------------------------------------------------------------- lista
 
-@Composable
-fun VendasScreen(
-    onVoltar: () -> Unit,
-    onNova: () -> Unit,
-    onAbrirRascunho: (String) -> Unit,
-    onAbrirDetalhe: (String) -> Unit,
-    vm: VendasViewModel = hiltViewModel(),
-) {
-    val vendas by vm.vendas.collectAsStateWithLifecycle()
-    Tela(
-        titulo = "Vendas",
-        onVoltar = onVoltar,
-        acoes = { TextButton(onClick = onNova) { Text("Nova") } },
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            if (vendas.isEmpty()) Text("Nenhuma venda registrada.", modifier = Modifier.padding(16.dp))
-            LazyColumn {
-                items(vendas, key = { it.id }) { v ->
-                    ListItem(
-                        headlineContent = { Text("${v.numero} · ${v.clienteNome}") },
-                        supportingContent = {
-                            val saldo = if (v.status == Status.RASCUNHO) "" else " · saldo ${Dinheiro.formatar(v.saldoCent)}"
-                            Text(
-                                Datas.isoParaTela(v.dataVenda) + " · " + Dinheiro.formatar(v.totalCent) +
-                                    " · " + rotuloStatus(v.status) + saldo,
-                            )
-                        },
-                        modifier = Modifier.clickable {
-                            if (v.status == Status.RASCUNHO) onAbrirRascunho(v.id) else onAbrirDetalhe(v.id)
-                        },
-                    )
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
 
 // ---------------------------------------------------------------- formulário
 

@@ -30,49 +30,6 @@ import br.com.comprovantesistem.domain.Dinheiro
 import br.com.comprovantesistem.ui.componentes.CampoTexto
 import br.com.comprovantesistem.ui.componentes.Tela
 
-@Composable
-fun ProdutosScreen(
-    onVoltar: () -> Unit,
-    onNovo: () -> Unit,
-    onAbrir: (String) -> Unit,
-    vm: ProdutosViewModel = hiltViewModel(),
-) {
-    val termo by vm.termo.collectAsStateWithLifecycle()
-    val produtos by vm.produtos.collectAsStateWithLifecycle()
-    Tela(
-        titulo = "Produtos",
-        onVoltar = onVoltar,
-        acoes = { TextButton(onClick = onNovo) { Text("Novo") } },
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            CampoTexto(
-                valor = termo,
-                aoMudar = { vm.termo.value = it },
-                rotulo = "Buscar por nome ou código",
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-            )
-            if (produtos.isEmpty()) {
-                Text("Nenhum produto encontrado.", modifier = Modifier.padding(16.dp))
-            }
-            LazyColumn {
-                items(produtos, key = { it.id }) { p ->
-                    ListItem(
-                        headlineContent = { Text(p.nome) },
-                        supportingContent = {
-                            Text(
-                                Dinheiro.formatar(p.precoCent) +
-                                    (p.codigo?.let { " · cód. $it" } ?: "") +
-                                    if (p.ativo) "" else " · inativo",
-                            )
-                        },
-                        modifier = Modifier.clickable { onAbrir(p.id) },
-                    )
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun ProdutoFormScreen(

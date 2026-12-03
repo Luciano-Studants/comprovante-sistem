@@ -8,7 +8,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import br.com.comprovantesistem.ui.atualizacao.AtualizacaoScreen
 import br.com.comprovantesistem.ui.clientes.ClienteFormScreen
-import br.com.comprovantesistem.ui.clientes.ClientesScreen
 import br.com.comprovantesistem.ui.compras.CompraFormScreen
 import br.com.comprovantesistem.ui.compras.ComprasScreen
 import br.com.comprovantesistem.ui.compras.ProdutoCustosScreen
@@ -24,10 +23,19 @@ import br.com.comprovantesistem.ui.relatorios.RelatoriosScreen
 import br.com.comprovantesistem.ui.alertas.AlertasScreen
 import br.com.comprovantesistem.ui.loja.LojaPerfilScreen
 import br.com.comprovantesistem.ui.produtos.ProdutoFormScreen
-import br.com.comprovantesistem.ui.produtos.ProdutosScreen
 import br.com.comprovantesistem.ui.vendas.VendaDetalheScreen
 import br.com.comprovantesistem.ui.vendas.VendaFormScreen
-import br.com.comprovantesistem.ui.vendas.VendasScreen
+import br.com.comprovantesistem.ui.vendas.VendasHubScreen
+import br.com.comprovantesistem.ui.home.DinheiroScreen
+import br.com.comprovantesistem.ui.home.MaisScreen
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.NavGraph.Companion.findStartDestination
 
 @Composable
 fun AppNavigation(onBloquear: (() -> Unit)? = null) {
@@ -39,36 +47,73 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
             defaultValue = null
         },
     )
-    NavHost(navController = nav, startDestination = "home") {
+    val entrada by nav.currentBackStackEntryAsState()
+    val rotaAtual = entrada?.destination?.route
+    val naBarra = Aba.entries.any { it.rota == rotaAtual }
+    Scaffold(
+        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (naBarra) {
+                BarraInferior(rotaAtual) { aba ->
+                    nav.navigate(if (aba == Aba.VENDAS) "vendas?filtro=todas" else aba.rota) {
+                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
+            }
+        },
+    ) { pad ->
+    NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(pad).consumeWindowInsets(pad)) {
         composable("home") {
             HomeScreen(
-                onVendas = { nav.navigate("vendas") },
-                onClientes = { nav.navigate("clientes") },
-                onProdutos = { nav.navigate("produtos") },
-                onFormas = { nav.navigate("formas") },
-                onLoja = { nav.navigate("loja") },
-                onGastos = { nav.navigate("gastos") },
-                onCompras = { nav.navigate("compras") },
-                onPrecificacao = { nav.navigate("precificacao") },
+                onVender = { nav.navigate("vendas/form") },
+                onReceber = { nav.navigate("vendas?filtro=receber") },
+                onPagarConta = { nav.navigate("gastos/form") },
+                onComprar = { nav.navigate("compras/form") },
+                onAvisos = { nav.navigate("alertas") },
                 onRelatorios = { nav.navigate("relatorios") },
-                onAlertas = { nav.navigate("alertas") },
+            )
+        }
+        composable("dinheiro") {
+            DinheiroScreen(
+                onAReceber = { nav.navigate("vendas?filtro=receber") },
+                onAPagar = { nav.navigate("gastos") },
+                onCompras = { nav.navigate("compras") },
+                onPrecoDeVenda = { nav.navigate("precificacao") },
+            )
+        }
+        composable("mais") {
+            MaisScreen(
+                onRelatorios = { nav.navigate("relatorios") },
+                onAvisos = { nav.navigate("alertas") },
+                onLoja = { nav.navigate("loja") },
+                onFormas = { nav.navigate("formas") },
                 onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
         }
-        composable("vendas") {
-            VendasScreen(
-                onVoltar = { nav.popBackStack() },
-                onNova = { nav.navigate("vendas/form") },
+        composable(
+            "vendas?filtro={filtro}",
+            arguments = listOf(navArgument("filtro") { type = NavType.StringType; defaultValue = "todas" }),
+        ) { entry ->
+            VendasHubScreen(
+                filtroInicial = entry.arguments?.getString("filtro") ?: "todas",
+                onNovaVenda = { nav.navigate("vendas/form") },
                 onAbrirRascunho = { id -> nav.navigate("vendas/form?id=$id") },
                 onAbrirDetalhe = { id -> nav.navigate("vendas/detalhe/$id") },
+                onNovoCliente = { nav.navigate("clientes/form") },
+                onAbrirCliente = { id -> nav.navigate("clientes/form?id=$id") },
+                onNovoProduto = { nav.navigate("produtos/form") },
+                onAbrirProduto = { id -> nav.navigate("produtos/form?id=$id") },
             )
         }
         composable("vendas/form?id={id}", arguments = argId) {
             VendaFormScreen(
                 onVoltar = { nav.popBackStack() },
                 onFinalizada = { id ->
-                    nav.navigate("vendas/detalhe/$id") { popUpTo("vendas") }
+                    nav.navigate("vendas/detalhe/$id") { popUpTo("vendas?filtro={filtro}") }
                 },
             )
         }
@@ -96,24 +141,10 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onAbrirVenda = { vid -> nav.navigate("vendas/detalhe/$vid") },
             )
         }
-        composable("clientes") {
-            ClientesScreen(
-                onVoltar = { nav.popBackStack() },
-                onNovo = { nav.navigate("clientes/form") },
-                onAbrir = { id -> nav.navigate("clientes/form?id=$id") },
-            )
-        }
         composable("clientes/form?id={id}", arguments = argId) {
             ClienteFormScreen(
                 onVoltar = { nav.popBackStack() },
                 onHistorico = { cid -> nav.navigate("clientes/historico/$cid") },
-            )
-        }
-        composable("produtos") {
-            ProdutosScreen(
-                onVoltar = { nav.popBackStack() },
-                onNovo = { nav.navigate("produtos/form") },
-                onAbrir = { id -> nav.navigate("produtos/form?id=$id") },
             )
         }
         composable("produtos/form?id={id}", arguments = argId) {
@@ -141,5 +172,6 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         composable("gastos/form") { GastoFormScreen(onVoltar = { nav.popBackStack() }) }
         composable("atualizacao") { AtualizacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("loja") { LojaPerfilScreen(onVoltar = { nav.popBackStack() }) }
+    }
     }
 }

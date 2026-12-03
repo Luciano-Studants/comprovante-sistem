@@ -1,0 +1,74 @@
+package br.com.comprovantesistem.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import br.com.comprovantesistem.ui.componentes.Card
+import br.com.comprovantesistem.ui.componentes.LinhaMenu
+import br.com.comprovantesistem.ui.componentes.Tela
+import br.com.comprovantesistem.ui.tema.Icones
+
+@Composable
+fun MaisScreen(
+    onRelatorios: () -> Unit,
+    onAvisos: () -> Unit,
+    onLoja: () -> Unit,
+    onFormas: () -> Unit,
+    onAtualizacao: () -> Unit,
+    onBloquear: (() -> Unit)? = null,
+) {
+    var dialogo by remember { mutableStateOf<String?>(null) }
+    Tela(titulo = "Mais") { padding ->
+        Column(
+            modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Card(modifier = Modifier.padding(0.dp)) {
+                Column {
+                    LinhaMenu(Icones.Grafico, "Relatórios", "Como foi a semana, o mês, o semestre e o ano", onRelatorios)
+                    LinhaMenu(Icones.Sino, "Avisos", "Recomendações para o seu negócio", onAvisos)
+                    LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone e logotipo", onLoja)
+                    LinhaMenu(Icones.Dinheiro, "Formas de pagamento", "Dinheiro, Pix, cartão e outras", onFormas)
+                    LinhaMenu(Icones.Caminhao, "Atualizar o app", "Buscar a versão mais nova", onAtualizacao)
+                    LinhaMenu(Icones.Ajuda, "Ajuda", "Como usar a Caderneta") { dialogo = "ajuda" }
+                    LinhaMenu(Icones.Caderno, "Sobre", "Caderneta") { dialogo = "sobre" }
+                }
+            }
+            onBloquear?.let { LinhaMenuCard("Bloquear o app", it) }
+        }
+    }
+    dialogo?.let { qual ->
+        AlertDialog(
+            onDismissRequest = { dialogo = null },
+            title = { Text(if (qual == "ajuda") "Ajuda" else "Sobre") },
+            text = {
+                Text(
+                    if (qual == "ajuda") {
+                        "Use os botões grandes da tela Início: Vender, Receber, Pagar uma conta e Comprar mercadoria. " +
+                            "Em cada tela, o botão \"?\" no alto explica o que fazer. Seus dados ficam guardados só neste celular."
+                    } else {
+                        "Caderneta — controle de vendas, recebimentos, gastos e preços para o seu negócio. Funciona sem internet."
+                    },
+                )
+            },
+            confirmButton = { TextButton(onClick = { dialogo = null }) { Text("Entendi") } },
+        )
+    }
+}
+
+@Composable
+private fun LinhaMenuCard(titulo: String, aoClicar: () -> Unit) {
+    Card(modifier = Modifier.padding(0.dp)) { LinhaMenu(Icones.Voltar, titulo, null, aoClicar) }
+}

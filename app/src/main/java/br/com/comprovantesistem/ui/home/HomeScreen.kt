@@ -1,51 +1,167 @@
 package br.com.comprovantesistem.ui.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import br.com.comprovantesistem.ui.componentes.Button
-import br.com.comprovantesistem.ui.componentes.OutlinedButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import br.com.comprovantesistem.data.repository.AlertasRepository
+import br.com.comprovantesistem.data.repository.HojeRepository
+import br.com.comprovantesistem.domain.Dinheiro
+import br.com.comprovantesistem.domain.alertas.Alerta
+import br.com.comprovantesistem.domain.alertas.Gravidade
+import br.com.comprovantesistem.domain.hoje.ResumoHoje
+import br.com.comprovantesistem.ui.componentes.Card
+import br.com.comprovantesistem.ui.componentes.OutlinedButton
 import br.com.comprovantesistem.ui.componentes.Tela
+import br.com.comprovantesistem.ui.tema.Cores
+import br.com.comprovantesistem.ui.tema.Icones
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalTime
+import java.time.ZoneId
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    hoje: HojeRepository,
+    private val alertasRepo: AlertasRepository,
+) : ViewModel() {
+    val resumo: StateFlow<ResumoHoje> = hoje.resumo()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ResumoHoje())
+
+    private val _avisos = MutableStateFlow<List<Alerta>>(emptyList())
+    val avisos: StateFlow<List<Alerta>> = _avisos.asStateFlow()
+
+    init {
+        viewModelScope.launch { _avisos.value = alertasRepo.avaliar() }
+    }
+}
+
+private fun saudacao(): String {
+    val h = LocalTime.now(ZoneId.of("America/Sao_Paulo")).hour
+    return when {
+        h < 12 -> "Bom dia"
+        h < 18 -> "Boa tarde"
+        else -> "Boa noite"
+    }
+}
 
 @Composable
 fun HomeScreen(
-    onVendas: () -> Unit,
-    onClientes: () -> Unit,
-    onProdutos: () -> Unit,
-    onFormas: () -> Unit,
-    onLoja: () -> Unit,
-    onGastos: () -> Unit = {},
-    onCompras: () -> Unit = {},
-    onPrecificacao: () -> Unit = {},
-    onRelatorios: () -> Unit = {},
-    onAlertas: () -> Unit = {},
-    onAtualizacao: () -> Unit = {},
-    onBloquear: (() -> Unit)? = null,
+    onVender: () -> Unit,
+    onReceber: () -> Unit,
+    onPagarConta: () -> Unit,
+    onComprar: () -> Unit,
+    onAvisos: () -> Unit,
+    onRelatorios: () -> Unit,
+    vm: HomeViewModel = hiltViewModel(),
 ) {
-    Tela("Caderneta") { padding ->
+    val r by vm.resumo.collectAsStateWithLifecycle()
+    val avisos by vm.avisos.collectAsStateWithLifecycle()
+    Tela(
+        titulo = "${saudacao()}! O que você quer fazer?",
+        ajuda = "Os quatro botões grandes levam às tarefas do dia a dia. Abaixo você vê o que vence hoje e os avisos do app. Use a barra de baixo para ir às outras áreas.",
+    ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).padding(16.dp),
+            modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Atalho("VENDER", Icones.Carrinho, onVender, Modifier.weight(1f))
+                Atalho("RECEBER", Icones.Dinheiro, onReceber, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Atalho("PAGAR UMA CONTA", Icones.Recibo, onPagarConta, Modifier.weight(1f))
+                Atalho("COMPRAR MERCADORIA", Icones.Caixa, onComprar, Modifier.weight(1f))
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Hoje", style = MaterialTheme.typography.titleMedium)
+                    LinhaHoje("A receber hoje", Dinheiro.formatar(r.aReceberHojeCent), Cores.Verde)
+                    LinhaHoje(
+                        "Contas a pagar hoje",
+                        Dinheiro.formatar(r.aPagarHojeCent),
+                        if (r.aPagarHojeCent > 0) Cores.Vermelho else Cores.TextoSecundario,
+                    )
+                    LinhaHoje(
+                        "Parcelas atrasadas",
+                        if (r.vendasAtrasadas == 0) "nenhuma" else "${r.vendasAtrasadas} · ${Dinheiro.formatar(r.atrasadoCent)}",
+                        if (r.vendasAtrasadas > 0) Cores.Vermelho else Cores.TextoSecundario,
+                    )
+                }
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Avisos", style = MaterialTheme.typography.titleMedium)
+                        TextButton(onClick = onAvisos) { Text("Ver todos") }
+                    }
+                    if (avisos.isEmpty()) {
+                        Text("Tudo certo por aqui. Nenhum aviso no momento.", color = Cores.TextoSecundario)
+                    } else {
+                        avisos.take(2).forEach { a ->
+                            Text(
+                                (if (a.gravidade == Gravidade.ALTA) "Atenção: " else "") + a.titulo,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                }
+            }
+            OutlinedButton(onClick = onRelatorios, modifier = Modifier.fillMaxWidth()) { Text("Ver relatório do mês") }
+        }
+    }
+}
+
+@Composable
+private fun Atalho(texto: String, icone: ImageVector, aoClicar: () -> Unit, modifier: Modifier) {
+    Card(modifier = modifier.heightIn(min = 140.dp).clickable { aoClicar() }) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Button(onClick = onVendas, modifier = Modifier.fillMaxWidth()) { Text("Vendas") }
-            Button(onClick = onClientes, modifier = Modifier.fillMaxWidth()) { Text("Clientes") }
-            Button(onClick = onGastos, modifier = Modifier.fillMaxWidth()) { Text("Gastos") }
-            Button(onClick = onCompras, modifier = Modifier.fillMaxWidth()) { Text("Compras de mercadoria") }
-            Button(onClick = onPrecificacao, modifier = Modifier.fillMaxWidth()) { Text("Precificação") }
-            Button(onClick = onRelatorios, modifier = Modifier.fillMaxWidth()) { Text("Relatórios") }
-            Button(onClick = onAlertas, modifier = Modifier.fillMaxWidth()) { Text("Alertas e recomendações") }
-            Button(onClick = onProdutos, modifier = Modifier.fillMaxWidth()) { Text("Produtos") }
-            Button(onClick = onFormas, modifier = Modifier.fillMaxWidth()) { Text("Formas de pagamento") }
-            Button(onClick = onLoja, modifier = Modifier.fillMaxWidth()) { Text("Perfil da loja") }
-            OutlinedButton(onClick = onAtualizacao, modifier = Modifier.fillMaxWidth()) { Text("Atualização do app") }
-            onBloquear?.let { bloquear ->
-                OutlinedButton(onClick = bloquear, modifier = Modifier.fillMaxWidth()) { Text("Bloquear o app") }
-            }
+            Box(
+                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Cores.AzulFundo),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icone, contentDescription = null, tint = Cores.Azul, modifier = Modifier.size(28.dp)) }
+            Text(texto, style = MaterialTheme.typography.titleSmall)
         }
+    }
+}
+
+@Composable
+private fun LinhaHoje(rotulo: String, valor: String, cor: androidx.compose.ui.graphics.Color) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(rotulo, style = MaterialTheme.typography.bodyMedium, color = Cores.TextoSecundario)
+        Text(valor, style = MaterialTheme.typography.titleSmall, color = cor)
     }
 }
