@@ -185,7 +185,12 @@ class VendaFormViewModel @Inject constructor(
     }
 
     fun adicionarParcelaPersonalizada() {
-        alterar { f -> f.copy(vencimentos = f.vencimentos + VencimentoForm()) }
+        alterar { f ->
+            // Sugere o mês seguinte ao da última parcela (ou da venda); o usuário pode ajustar.
+            val base = f.vencimentos.lastOrNull()?.data?.let { Datas.parse(it) } ?: Datas.parse(f.dataVenda)
+            val sugerida = base?.plusMonths(1)?.let { Datas.formatar(it) }.orEmpty()
+            f.copy(vencimentos = f.vencimentos + VencimentoForm(data = sugerida))
+        }
     }
 
     fun alterarParcela(chave: String, transformar: (VencimentoForm) -> VencimentoForm) {

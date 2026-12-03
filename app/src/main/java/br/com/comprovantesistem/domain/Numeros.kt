@@ -56,5 +56,16 @@ object Datas {
     /** Converte "AAAA-MM-DD" (como gravado no banco) para "DD/MM/AAAA". */
     fun isoParaTela(iso: String): String = formatar(LocalDate.parse(iso))
 
+    /** Digitando só números vira DD/MM/AAAA (as barras entram sozinhas); aceita colar "01/01/2027". */
+    fun mascarar(digitado: String): String {
+        val d = digitado.filter { it.isDigit() }.take(8)
+        return buildString {
+            d.forEachIndexed { i, c ->
+                if (i == 2 || i == 4) append('/')
+                append(c)
+            }
+        }
+    }
+
     fun hoje(): LocalDate = LocalDate.now(ZoneId.of("America/Sao_Paulo"))
 }

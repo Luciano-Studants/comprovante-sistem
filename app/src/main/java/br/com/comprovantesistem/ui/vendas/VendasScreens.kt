@@ -52,6 +52,7 @@ import br.com.comprovantesistem.ui.comprovante.DialogoMensagem
 import br.com.comprovantesistem.ui.comprovante.rotuloTipoMensagem
 import br.com.comprovantesistem.domain.calculo.SituacaoFinanceira
 import br.com.comprovantesistem.domain.validacao.Telefone
+import br.com.comprovantesistem.ui.componentes.CampoData
 import br.com.comprovantesistem.ui.componentes.CampoTexto
 import br.com.comprovantesistem.ui.componentes.Tela
 
@@ -143,7 +144,7 @@ fun VendaFormScreen(
                     Text(if (f.cliente == null) "Selecionar" else "Trocar")
                 }
             }
-            CampoTexto(f.dataVenda, { v -> vm.alterar { it.copy(dataVenda = v) } }, "Data da venda (DD/MM/AAAA)", teclado = KeyboardType.Number)
+            CampoData(f.dataVenda, { v -> vm.alterar { it.copy(dataVenda = v) } }, "Data da venda (DD/MM/AAAA)")
 
             // Itens
             Text("Itens", style = MaterialTheme.typography.titleMedium)
@@ -207,13 +208,13 @@ fun VendaFormScreen(
                 ModoPagamento.A_VISTA -> Text("Vencimento único na data da venda. O recebimento é registrado depois.")
                 ModoPagamento.PARCELADO -> {
                     CampoTexto(f.qtdParcelas, { v -> vm.alterar { it.copy(qtdParcelas = v) } }, "Quantidade de parcelas", teclado = KeyboardType.Number)
-                    CampoTexto(f.primeiraParcela, { v -> vm.alterar { it.copy(primeiraParcela = v) } }, "Vencimento da 1ª parcela (DD/MM/AAAA)", teclado = KeyboardType.Number)
+                    CampoData(f.primeiraParcela, { v -> vm.alterar { it.copy(primeiraParcela = v) } }, "Vencimento da 1ª parcela (DD/MM/AAAA)")
                 }
                 ModoPagamento.PERSONALIZADO -> {
                     f.vencimentos.forEachIndexed { i, v ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             CampoTexto(v.valor, { x -> vm.alterarParcela(v.chave) { it.copy(valor = x) } }, "Valor ${i + 1} (R$)", teclado = KeyboardType.Decimal, modifier = Modifier.weight(1f))
-                            CampoTexto(v.data, { x -> vm.alterarParcela(v.chave) { it.copy(data = x) } }, "Data", teclado = KeyboardType.Number, modifier = Modifier.weight(1f))
+                            CampoData(v.data, { x -> vm.alterarParcela(v.chave) { it.copy(data = x) } }, "Data (DD/MM/AAAA)", modifier = Modifier.weight(1f))
                             TextButton(onClick = { vm.removerParcela(v.chave) }) { Text("Remover") }
                         }
                     }
@@ -618,7 +619,7 @@ private fun DialogoRecebimento(
             ) {
                 Text("Saldo em aberto: ${Dinheiro.formatar(saldoCent)}")
                 CampoTexto(valor, { valor = it; erro = null }, "Valor recebido (R$)", teclado = KeyboardType.Decimal)
-                CampoTexto(data, { data = it; erro = null }, "Data do recebimento (DD/MM/AAAA)", teclado = KeyboardType.Number)
+                CampoData(data, { data = it; erro = null }, "Data do recebimento (DD/MM/AAAA)")
                 Text("Forma de pagamento")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     formas.forEach { f ->

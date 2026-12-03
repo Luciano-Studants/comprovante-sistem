@@ -34,6 +34,7 @@ import br.com.comprovantesistem.domain.Datas
 import br.com.comprovantesistem.domain.Dinheiro
 import br.com.comprovantesistem.domain.Numeros
 import br.com.comprovantesistem.domain.compras.CriterioRateio
+import br.com.comprovantesistem.ui.componentes.CampoData
 import br.com.comprovantesistem.ui.componentes.CampoTexto
 import br.com.comprovantesistem.ui.componentes.Tela
 
@@ -122,7 +123,7 @@ fun CompraFormScreen(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CampoTexto(f.data, { v -> vm.alterar { it.copy(data = v) } }, "Data da compra (DD/MM/AAAA)")
+            CampoData(f.data, { v -> vm.alterar { it.copy(data = v) } }, "Data da compra (DD/MM/AAAA)")
             Text("Fornecedor (opcional)", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 fornecedores.forEach { fo ->

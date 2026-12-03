@@ -33,6 +33,7 @@ import br.com.comprovantesistem.data.local.entity.SituacaoLancamento
 import br.com.comprovantesistem.data.local.entity.TipoGasto
 import br.com.comprovantesistem.domain.Datas
 import br.com.comprovantesistem.domain.Dinheiro
+import br.com.comprovantesistem.ui.componentes.CampoData
 import br.com.comprovantesistem.ui.componentes.CampoTexto
 import br.com.comprovantesistem.ui.componentes.Tela
 import java.time.YearMonth
@@ -177,7 +178,7 @@ fun GastosScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("${linha.lancamento.descricao} — ${Dinheiro.formatar(linha.lancamento.valorCent)}")
-                    CampoTexto(data, { data = it }, "Data do pagamento", erro)
+                    CampoData(data, { data = it }, "Data do pagamento (DD/MM/AAAA)", erro)
                     Text("Forma de pagamento (opcional)")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         formas.forEach { f ->
@@ -245,10 +246,10 @@ fun GastoFormScreen(
                     FilterChip(selected = f.situacao == s, onClick = { vm.alterar { it.copy(situacao = s) } }, label = { Text(rot) })
                 }
             }
-            CampoTexto(f.competencia, { v -> vm.alterar { it.copy(competencia = v) } }, "Mês de competência (DD/MM/AAAA)", e.erros["competencia"])
-            CampoTexto(
+            CampoData(f.competencia, { v -> vm.alterar { it.copy(competencia = v) } }, "Mês de competência (DD/MM/AAAA)", e.erros["competencia"])
+            CampoData(
                 f.vencimento, { v -> vm.alterar { it.copy(vencimento = v) } },
-                if (paga) "Data do pagamento" else "Vencimento (DD/MM/AAAA)", e.erros["vencimento"],
+                if (paga) "Data do pagamento (DD/MM/AAAA)" else "Vencimento (DD/MM/AAAA)", e.erros["vencimento"],
             )
             if (paga) {
                 Text("Forma de pagamento (opcional)", style = MaterialTheme.typography.titleSmall)

@@ -120,6 +120,11 @@ private fun VendaFormState.interpretarCondicoes(total: Long): Pair<List<Vencimen
                 val valor = Dinheiro.paraCentavos(v.valor)
                 if (valor == null || valor <= 0) return null to "Parcela ${i + 1}: valor inválido."
                 val data = Datas.parse(v.data) ?: return null to "Parcela ${i + 1}: data inválida (DD/MM/AAAA)."
+                lista.lastOrNull()?.let { anterior ->
+                    if (data.isBefore(anterior.dataPrevista)) {
+                        return null to "Parcela ${i + 1}: a data (${Datas.formatar(data)}) é anterior à da parcela ${i} (${Datas.formatar(anterior.dataPrevista)})."
+                    }
+                }
                 lista += VencimentoParaSalvar(valor, data)
             }
             val soma = lista.sumOf { it.valorCent }

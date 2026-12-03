@@ -21,6 +21,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
+                if (!ConfiguracaoApp.LOGIN_LOCAL) {
+                    AppNavigation()
+                    return@MaterialTheme
+                }
                 val estado by acesso.estado.collectAsStateWithLifecycle()
                 if (estado.fase == FaseAcesso.LIBERADO) {
                     AppNavigation(onBloquear = acesso::bloquear)
@@ -33,11 +37,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        acesso.verificarInatividade()
+        if (ConfiguracaoApp.LOGIN_LOCAL) acesso.verificarInatividade()
     }
 
     override fun onStop() {
         super.onStop()
-        acesso.registrarSaida()
+        if (ConfiguracaoApp.LOGIN_LOCAL) acesso.registrarSaida()
     }
 }

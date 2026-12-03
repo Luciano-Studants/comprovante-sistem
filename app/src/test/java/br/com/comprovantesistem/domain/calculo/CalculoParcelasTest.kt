@@ -65,4 +65,25 @@ class CalculoParcelasTest {
             assertTrue(valores.max() - valores.min() <= 1)
         }
     }
+
+    @Test
+    fun viradaDeAnoMantemOAnoCerto() {
+        val datas = CalculoParcelas.dividir(30_000, 4, LocalDate.of(2026, 11, 30)).map { it.dataPrevista }
+        assertEquals(
+            listOf(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 30), LocalDate.of(2027, 2, 28)),
+            datas,
+        )
+    }
+
+    @Test
+    fun primeiraEmPrimeiroDeJaneiroSegueMesAMes() {
+        val datas = CalculoParcelas.dividir(12_000, 3, LocalDate.of(2027, 1, 1)).map { it.dataPrevista }
+        assertEquals(listOf(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 2, 1), LocalDate.of(2027, 3, 1)), datas)
+    }
+
+    @Test
+    fun anoBissextoEIntervaloMaior() {
+        val datas = CalculoParcelas.dividir(9_000, 3, LocalDate.of(2027, 12, 31), intervaloMeses = 2).map { it.dataPrevista }
+        assertEquals(listOf(LocalDate.of(2027, 12, 31), LocalDate.of(2028, 2, 29), LocalDate.of(2028, 4, 30)), datas)
+    }
 }

@@ -46,4 +46,20 @@ class NumerosDatasTest {
         assertNull(Datas.parse("2026-12-01"))
         assertNull(Datas.parse(""))
     }
+
+    @Test
+    fun mascaraInsereBarrasAoDigitar() {
+        assertEquals("", Datas.mascarar(""))
+        assertEquals("01", Datas.mascarar("01"))
+        assertEquals("01/0", Datas.mascarar("010"))
+        assertEquals("01/01/2027", Datas.mascarar("01012027"))
+        assertEquals("01/01/2027", Datas.mascarar("01/01/2027"))
+        assertEquals("01/01/2027", Datas.mascarar("010120279999"))
+        assertEquals("01/02", Datas.mascarar("01/02"))
+    }
+
+    @Test
+    fun dataMascaradaEhInterpretada() {
+        assertEquals(LocalDate.of(2027, 2, 1), Datas.parse(Datas.mascarar("01022027")))
+    }
 }

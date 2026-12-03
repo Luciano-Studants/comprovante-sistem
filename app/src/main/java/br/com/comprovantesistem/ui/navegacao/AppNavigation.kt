@@ -30,7 +30,7 @@ import br.com.comprovantesistem.ui.vendas.VendaFormScreen
 import br.com.comprovantesistem.ui.vendas.VendasScreen
 
 @Composable
-fun AppNavigation(onBloquear: () -> Unit = {}) {
+fun AppNavigation(onBloquear: (() -> Unit)? = null) {
     val nav = rememberNavController()
     val argId = listOf(
         navArgument("id") {

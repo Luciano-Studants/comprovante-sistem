@@ -25,7 +25,7 @@ fun HomeScreen(
     onRelatorios: () -> Unit = {},
     onAlertas: () -> Unit = {},
     onAtualizacao: () -> Unit = {},
-    onBloquear: () -> Unit = {},
+    onBloquear: (() -> Unit)? = null,
 ) {
     Tela("Comprovante Sistem") { padding ->
         Column(
@@ -43,7 +43,9 @@ fun HomeScreen(
             Button(onClick = onFormas, modifier = Modifier.fillMaxWidth()) { Text("Formas de pagamento") }
             Button(onClick = onLoja, modifier = Modifier.fillMaxWidth()) { Text("Perfil da loja") }
             OutlinedButton(onClick = onAtualizacao, modifier = Modifier.fillMaxWidth()) { Text("Atualização do app") }
-            OutlinedButton(onClick = onBloquear, modifier = Modifier.fillMaxWidth()) { Text("Bloquear o app") }
+            onBloquear?.let { bloquear ->
+                OutlinedButton(onClick = bloquear, modifier = Modifier.fillMaxWidth()) { Text("Bloquear o app") }
+            }
         }
     }
 }

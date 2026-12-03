@@ -38,6 +38,23 @@ fun Tela(
     )
 }
 
+/** Campo de data DD/MM/AAAA: teclado numérico e barras automáticas. */
+@Composable
+fun CampoData(
+    valor: String,
+    aoMudar: (String) -> Unit,
+    rotulo: String,
+    erro: String? = null,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+) = CampoTexto(
+    valor = valor,
+    aoMudar = { aoMudar(br.com.comprovantesistem.domain.Datas.mascarar(it)) },
+    rotulo = rotulo,
+    erro = erro,
+    teclado = KeyboardType.Number,
+    modifier = modifier,
+)
+
 @Composable
 fun CampoTexto(
     valor: String,
