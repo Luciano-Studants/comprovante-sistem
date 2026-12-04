@@ -19,6 +19,10 @@ data class ProdutoForm(
     val custo: String = "",
     val preco: String = "",
     val ativo: Boolean = true,
+    val tamanho: String = "",
+    val cor: String = "",
+    val unidade: String = "un",
+    val fornecedorId: String? = null,
 )
 
 sealed interface ResultadoSalvarProduto {
@@ -55,6 +59,10 @@ class ProdutoRepository @Inject constructor(
             custoCent = custo,
             precoCent = preco,
             ativo = form.ativo,
+            tamanho = form.tamanho.trim().ifEmpty { null },
+            cor = form.cor.trim().ifEmpty { null },
+            unidade = form.unidade.trim().ifEmpty { "un" },
+            fornecedorId = form.fornecedorId,
             criadoEm = existente?.criadoEm ?: Instant.now().toString(),
             dispositivoId = existente?.dispositivoId ?: dispositivo.id,
         )

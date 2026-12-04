@@ -41,7 +41,15 @@ data class ProdutoFormState(
 class ProdutoFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repo: ProdutoRepository,
+    private val gastos: br.com.comprovantesistem.data.repository.GastosRepository,
 ) : ViewModel() {
+    val fornecedores: StateFlow<List<br.com.comprovantesistem.data.local.entity.FornecedorEntity>> = gastos.fornecedores()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun novoFornecedor(nome: String, aoConcluir: (String?) -> Unit) {
+        viewModelScope.launch { aoConcluir(gastos.criarFornecedor(nome)) }
+    }
+
     private val _estado = MutableStateFlow(ProdutoFormState())
     val estado: StateFlow<ProdutoFormState> = _estado.asStateFlow()
 
@@ -62,6 +70,10 @@ class ProdutoFormViewModel @Inject constructor(
                                 custo = Dinheiro.paraCampo(p.custoCent),
                                 preco = Dinheiro.paraCampo(p.precoCent),
                                 ativo = p.ativo,
+                                tamanho = p.tamanho.orEmpty(),
+                                cor = p.cor.orEmpty(),
+                                unidade = p.unidade,
+                                fornecedorId = p.fornecedorId,
                             ),
                         )
                     }

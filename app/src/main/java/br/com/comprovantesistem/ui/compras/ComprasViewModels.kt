@@ -60,7 +60,7 @@ class ComprasViewModel @Inject constructor(
 
     fun abrir(linha: LinhaCompra) {
         viewModelScope.launch {
-            val itens = repo.itens(linha.compra.id).map { ItemDetalheCompra(produtos.obter(it.produtoId)?.nome ?: "—", it) }
+            val itens = repo.itens(linha.compra.id).map { ItemDetalheCompra(produtos.obter(it.produtoId)?.nomeCompleto() ?: "—", it) }
             detalhe.value = DetalheCompra(linha.compra, linha.fornecedor, itens)
         }
     }
@@ -142,8 +142,32 @@ class CompraFormViewModel @Inject constructor(
         val p = Dinheiro.paraCentavos(preco) ?: return "Preço inválido."
         val d = if (desconto.isBlank()) 0L else Dinheiro.paraCentavos(desconto) ?: return "Desconto inválido."
         if (_estado.value.form.itens.any { it.produtoId == produto.id }) return "Este produto já está na compra."
-        alterar { it.copy(itens = it.itens + ItemForm(produto.id, produto.nome, q, p, d)) }
+        alterar { it.copy(itens = it.itens + ItemForm(produto.id, produto.nomeCompleto(), q, p, d)) }
         return null
+    }
+
+    /** Cadastra o produto em Produtos (com o fornecedor da compra) e já o coloca na compra. */
+    fun adicionarNovoProduto(
+        nome: String, tamanho: String, cor: String, unidade: String,
+        qtd: String, custoUnit: String, precoVenda: String, desconto: String,
+        aoConcluir: (String?) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val r = produtosRepo.salvar(
+                br.com.comprovantesistem.data.repository.ProdutoForm(
+                    nome = nome, tamanho = tamanho, cor = cor, unidade = unidade,
+                    preco = precoVenda, custo = custoUnit, fornecedorId = _estado.value.form.fornecedorId,
+                ),
+            )
+            when (r) {
+                is br.com.comprovantesistem.data.repository.ResultadoSalvarProduto.Sucesso -> {
+                    val p = produtosRepo.obter(r.id)
+                    aoConcluir(if (p == null) "Não foi possível cadastrar o produto." else adicionarItem(p, qtd, custoUnit, desconto))
+                }
+                is br.com.comprovantesistem.data.repository.ResultadoSalvarProduto.Invalido ->
+                    aoConcluir(r.erros.values.firstOrNull() ?: "Confira os dados do produto.")
+            }
+        }
     }
 
     fun removerItem(produtoId: String) = alterar { it.copy(itens = it.itens.filterNot { i -> i.produtoId == produtoId }) }

@@ -90,7 +90,7 @@ abstract class AppDatabase : RoomDatabase() {
         const val NOME = "comprovante.db"
 
         /** Versão do esquema. Ao aumentar: adicione a Migration em Migracoes e o novo schemas/N.json (ver docs/RELEASE.md). */
-        const val VERSAO = 4
+        const val VERSAO = 5
     }
 }
 

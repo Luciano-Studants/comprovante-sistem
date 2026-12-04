@@ -1,5 +1,6 @@
 package br.com.comprovantesistem.ui.compras
 
+import br.com.comprovantesistem.ui.componentes.Segmentado
 import br.com.comprovantesistem.ui.tema.Cores
 import br.com.comprovantesistem.ui.componentes.ChipFiltro
 import br.com.comprovantesistem.ui.componentes.Card
@@ -221,39 +222,7 @@ fun CompraFormScreen(
     }
 
     if (dialogoItem) {
-        var escolhido by remember { mutableStateOf<ProdutoEntity?>(null) }
-        var qtd by remember { mutableStateOf("1") }
-        var preco by remember { mutableStateOf("") }
-        var desconto by remember { mutableStateOf("") }
-        var erro by remember { mutableStateOf<String?>(null) }
-        AlertDialog(
-            onDismissRequest = { dialogoItem = false },
-            title = { Text("Adicionar produto") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    CampoTexto(termo, { vm.termo.value = it }, "Buscar produto")
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        produtos.take(12).forEach { p ->
-                            FilterChip(selected = escolhido?.id == p.id, onClick = { escolhido = p }, label = { Text(p.nome) })
-                        }
-                    }
-                    CampoTexto(qtd, { qtd = it }, "Quantidade", teclado = KeyboardType.Decimal)
-                    CampoTexto(preco, { preco = it }, "Preço unitário pago (R$)", teclado = KeyboardType.Decimal)
-                    CampoTexto(desconto, { desconto = it }, "Desconto neste item (R$, total)", teclado = KeyboardType.Decimal)
-                    erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val p = escolhido
-                    if (p == null) erro = "Escolha o produto." else {
-                        erro = vm.adicionarItem(p, qtd, preco, desconto)
-                        if (erro == null) dialogoItem = false
-                    }
-                }) { Text("Adicionar") }
-            },
-            dismissButton = { TextButton(onClick = { dialogoItem = false }) { Text("Cancelar") } },
-        )
+        DialogoItemCompra(vm, produtos, termo) { dialogoItem = false }
     }
     if (dialogoFornecedor) {
         var nome by remember { mutableStateOf("") }
@@ -305,4 +274,102 @@ fun ProdutoCustosScreen(
             )
         }
     }
+}
+
+
+/** Adicionar item à compra: escolher um produto já cadastrado ou cadastrar um novo (já fica em Produtos). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun DialogoItemCompra(
+    vm: CompraFormViewModel,
+    produtos: List<ProdutoEntity>,
+    termo: String,
+    aoFechar: () -> Unit,
+) {
+    var novo by remember { mutableStateOf(produtos.isEmpty()) }
+    var escolhido by remember { mutableStateOf<ProdutoEntity?>(null) }
+    var nome by remember { mutableStateOf("") }
+    var tamanho by remember { mutableStateOf("") }
+    var cor by remember { mutableStateOf("") }
+    var unidade by remember { mutableStateOf("un") }
+    var qtd by remember { mutableStateOf("1") }
+    var custo by remember { mutableStateOf("") }
+    var precoVenda by remember { mutableStateOf("") }
+    var desconto by remember { mutableStateOf("") }
+    var erro by remember { mutableStateOf<String?>(null) }
+    var trabalhando by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = aoFechar,
+        title = { Text("Adicionar produto à compra") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Segmentado(listOf("Já cadastrado", "Produto novo"), if (novo) 1 else 0, { novo = it == 1; erro = null })
+                if (!novo) {
+                    CampoTexto(termo, { vm.termo.value = it }, "Buscar produto")
+                    if (produtos.isEmpty()) Text("Nenhum produto encontrado. Use \"Produto novo\".", color = Cores.TextoSecundario)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        produtos.take(20).forEach { p ->
+                            ChipFiltro(p.nomeCompleto(), escolhido?.id == p.id) { escolhido = p; if (custo.isBlank() && p.custoCent > 0) custo = Dinheiro.paraCampo(p.custoCent) }
+                        }
+                    }
+                } else {
+                    CampoTexto(nome, { nome = it }, "Nome do produto (ex.: Vestido floral)")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("PP", "P", "M", "G", "GG", "Único").forEach { t -> ChipFiltro(t, tamanho == t) { tamanho = if (tamanho == t) "" else t } }
+                    }
+                    CampoTexto(tamanho, { tamanho = it }, "Tamanho (ex.: M, 38)")
+                    CampoTexto(cor, { cor = it }, "Cor (ex.: Rosa)")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("un", "peça", "par", "conjunto", "kit", "metro").forEach { u -> ChipFiltro(u, unidade == u) { unidade = u } }
+                    }
+                    CampoTexto(precoVenda, { precoVenda = it }, "Preço de venda (R$)", teclado = KeyboardType.Decimal)
+                }
+                CampoTexto(qtd, { qtd = it }, "Quantidade comprada", teclado = KeyboardType.Decimal)
+                CampoTexto(custo, { custo = it }, "Quanto pagou em cada unidade (R$)", teclado = KeyboardType.Decimal)
+                CampoTexto(desconto, { desconto = it }, "Desconto neste item (R$, total)", teclado = KeyboardType.Decimal)
+                Text("O frete e os descontos da compra são divididos entre os produtos para chegar ao custo real.", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+                erro?.let { Text(it, color = Cores.Vermelho) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !trabalhando,
+                onClick = {
+                    if (!novo) {
+                        val p = escolhido
+                        if (p == null) erro = "Escolha o produto." else {
+                            erro = vm.adicionarItem(p, qtd, custo, desconto)
+                            if (erro == null) aoFechar()
+                        }
+                    } else {
+                        trabalhando = true
+                        vm.adicionarNovoProduto(nome, tamanho, cor, unidade, qtd, custo, precoVenda, desconto) { err ->
+                            trabalhando = false
+                            erro = err
+                            if (err == null) aoFechar()
+                        }
+                    }
+                },
+            ) { Text("Adicionar") }
+        },
+        dismissButton = {
+            Column {
+                if (novo) {
+                    TextButton(
+                        enabled = !trabalhando,
+                        onClick = {
+                            trabalhando = true
+                            vm.adicionarNovoProduto(nome, tamanho, cor, unidade, qtd, custo, precoVenda, desconto) { err ->
+                                trabalhando = false
+                                erro = err
+                                if (err == null) { tamanho = ""; cor = ""; qtd = "1" }
+                            }
+                        },
+                    ) { Text("Adicionar e fazer outro tamanho/cor") }
+                }
+                TextButton(onClick = aoFechar) { Text("Cancelar") }
+            }
+        },
+    )
 }

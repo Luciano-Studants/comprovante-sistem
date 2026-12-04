@@ -234,7 +234,7 @@ private fun PassoProdutos(vm: VendaFormViewModel, avancar: () -> Unit) {
             if (produtos.isEmpty()) Text("Nenhum produto encontrado. Cadastre em Vendas > Produtos ou use um item avulso.", color = Cores.TextoSecundario)
             produtos.forEach { p: ProdutoEntity ->
                 val item = f.itens.firstOrNull { it.produtoId == p.id }
-                CartaoProduto(p.nome, Dinheiro.formatar(p.precoCent), item?.qtd ?: "0",
+                CartaoProduto(p.nomeCompleto(), Dinheiro.formatar(p.precoCent) + " · " + p.unidade, item?.qtd ?: "0",
                     { vm.ajustarProduto(p, -1) }, { vm.ajustarProduto(p, 1) })
             }
             OutlinedButton(onClick = { avulso = true }, modifier = Modifier.fillMaxWidth()) { Text("Item avulso (sem cadastro)") }

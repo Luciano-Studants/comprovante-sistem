@@ -45,5 +45,15 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4)
+    /** 4 -> 5: produto ganha tamanho, cor, unidade e fornecedor. Só acrescenta colunas. */
+    val DE_4_PARA_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `tamanho` TEXT""")
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `cor` TEXT""")
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `unidade` TEXT NOT NULL DEFAULT 'un'""")
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `fornecedor_id` TEXT""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5)
 }

@@ -82,7 +82,8 @@ interface ProdutoDao {
     fun listarAtivos(): Flow<List<ProdutoEntity>>
 
     @Query(
-        "SELECT * FROM produto WHERE (nome LIKE '%' || :termo || '%' OR codigo LIKE '%' || :termo || '%') " +
+        "SELECT * FROM produto WHERE (nome LIKE '%' || :termo || '%' OR codigo LIKE '%' || :termo || '%' " +
+            "OR tamanho LIKE '%' || :termo || '%' OR cor LIKE '%' || :termo || '%') " +
             "ORDER BY nome COLLATE NOCASE",
     )
     fun buscar(termo: String): Flow<List<ProdutoEntity>>

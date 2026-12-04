@@ -60,7 +60,14 @@ data class ProdutoEntity(
     val ativo: Boolean = true,
     @ColumnInfo(name = "criado_em") val criadoEm: String,
     @ColumnInfo(name = "dispositivo_id") val dispositivoId: String,
-)
+    val tamanho: String? = null,
+    val cor: String? = null,
+    @ColumnInfo(defaultValue = "'un'") val unidade: String = "un",
+    @ColumnInfo(name = "fornecedor_id") val fornecedorId: String? = null,
+) {
+    /** Nome completo para listas e vendas: "Vestido floral · Tam. M · Rosa". */
+    fun nomeCompleto(): String = listOfNotNull(nome, tamanho?.takeIf { it.isNotBlank() }?.let { "Tam. $it" }, cor?.takeIf { it.isNotBlank() }).joinToString(" · ")
+}
 
 @Entity(tableName = "forma_pagamento")
 data class FormaPagamentoEntity(

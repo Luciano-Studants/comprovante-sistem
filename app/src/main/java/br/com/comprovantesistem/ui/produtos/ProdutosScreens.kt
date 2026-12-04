@@ -1,5 +1,17 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package br.com.comprovantesistem.ui.produtos
 
+import br.com.comprovantesistem.ui.tema.Cores
+import br.com.comprovantesistem.ui.componentes.ChipFiltro
+import br.com.comprovantesistem.ui.componentes.Card
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +51,8 @@ fun ProdutoFormScreen(
     vm: ProdutoFormViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
+    val fornecedores by vm.fornecedores.collectAsStateWithLifecycle()
+    var dialogoFornecedor by remember { mutableStateOf(false) }
     LaunchedEffect(e.salvo) { if (e.salvo) onVoltar() }
 
     Tela(if (e.id == null) "Novo produto" else "Editar produto", onVoltar, ajuda = "Cadastre o nome e o preço de venda do produto. O custo aparece quando você registra uma compra.") { padding ->
@@ -46,18 +60,55 @@ fun ProdutoFormScreen(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CampoTexto(e.form.nome, { v -> vm.alterar { it.copy(nome = v) } }, "Nome *", e.erros["nome"])
-            CampoTexto(e.form.codigo, { v -> vm.alterar { it.copy(codigo = v) } }, "Código", e.erros["codigo"])
-            CampoTexto(e.form.categoria, { v -> vm.alterar { it.copy(categoria = v) } }, "Categoria")
+            CampoTexto(e.form.nome, { v -> vm.alterar { it.copy(nome = v) } }, "Nome do produto * (ex.: Vestido floral)", e.erros["nome"])
+            Text("Tamanho", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("PP", "P", "M", "G", "GG", "Único").forEach { t ->
+                    ChipFiltro(t, e.form.tamanho == t) { vm.alterar { it.copy(tamanho = if (it.tamanho == t) "" else t) } }
+                }
+            }
+            CampoTexto(e.form.tamanho, { v -> vm.alterar { it.copy(tamanho = v) } }, "Ou digite o tamanho (ex.: 38, 42)")
+            CampoTexto(e.form.cor, { v -> vm.alterar { it.copy(cor = v) } }, "Cor (ex.: Rosa)")
+            Text("Vendido por", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("un", "peça", "par", "conjunto", "kit", "metro").forEach { u ->
+                    ChipFiltro(u, e.form.unidade == u) { vm.alterar { it.copy(unidade = u) } }
+                }
+            }
+            Text("Fornecedor (de quem você compra)", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                fornecedores.forEach { fo ->
+                    ChipFiltro(fo.nome, e.form.fornecedorId == fo.id) { vm.alterar { it.copy(fornecedorId = if (it.fornecedorId == fo.id) null else fo.id) } }
+                }
+                ChipFiltro("+ Novo fornecedor", false) { dialogoFornecedor = true }
+            }
             CampoTexto(
                 e.form.preco, { v -> vm.alterar { it.copy(preco = v) } }, "Preço de venda (R$) *",
                 e.erros["preco"], KeyboardType.Decimal,
             )
             CampoTexto(
-                e.form.custo, { v -> vm.alterar { it.copy(custo = v) } }, "Custo de aquisição (R$)",
+                e.form.custo, { v -> vm.alterar { it.copy(custo = v) } }, "Custo (R$) — atualizado sozinho a cada compra",
                 e.erros["custo"], KeyboardType.Decimal,
             )
-            CampoTexto(e.form.descricao, { v -> vm.alterar { it.copy(descricao = v) } }, "Descrição", linhas = 3)
+            run {
+                val custo = Dinheiro.paraCentavos(e.form.custo) ?: 0L
+                val preco = Dinheiro.paraCentavos(e.form.preco) ?: 0L
+                if (custo > 0 && preco > 0) {
+                    val lucro = preco - custo
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Quanto sobra em cada venda", style = MaterialTheme.typography.labelMedium, color = Cores.TextoSecundario)
+                            Text(
+                                (if (lucro >= 0) "Sobra " else "Falta ") + Dinheiro.formatar(kotlin.math.abs(lucro)) + " por unidade (antes de taxas e despesas)",
+                                style = MaterialTheme.typography.titleSmall, color = if (lucro >= 0) Cores.Verde else Cores.Vermelho,
+                            )
+                        }
+                    }
+                }
+            }
+            CampoTexto(e.form.codigo, { v -> vm.alterar { it.copy(codigo = v) } }, "Código (opcional)", e.erros["codigo"])
+            CampoTexto(e.form.categoria, { v -> vm.alterar { it.copy(categoria = v) } }, "Categoria (ex.: Vestidos)")
+            CampoTexto(e.form.descricao, { v -> vm.alterar { it.copy(descricao = v) } }, "Observações", linhas = 2)
             if (e.id != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Switch(checked = e.form.ativo, onCheckedChange = { v -> vm.alterar { it.copy(ativo = v) } })
@@ -70,5 +121,19 @@ fun ProdutoFormScreen(
                 OutlinedButton(onClick = { onPrecificar(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Descobrir o preço de venda") }
             }
         }
+    }
+
+    if (dialogoFornecedor) {
+        var nome by remember { mutableStateOf("") }
+        var erro by remember { mutableStateOf<String?>(null) }
+        AlertDialog(
+            onDismissRequest = { dialogoFornecedor = false },
+            title = { Text("Novo fornecedor") },
+            text = { CampoTexto(nome, { nome = it }, "Nome do fornecedor", erro) },
+            confirmButton = {
+                TextButton(onClick = { vm.novoFornecedor(nome) { err -> erro = err; if (err == null) dialogoFornecedor = false } }) { Text("Criar") }
+            },
+            dismissButton = { TextButton(onClick = { dialogoFornecedor = false }) { Text("Cancelar") } },
+        )
     }
 }

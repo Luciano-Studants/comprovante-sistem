@@ -95,7 +95,7 @@ fun PrecificacaoScreen(
             CampoTexto(termo, { vm.termo.value = it }, "Buscar produto")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 produtos.take(12).forEach { p ->
-                    FilterChip(selected = e.produto?.id == p.id, onClick = { vm.escolher(p) }, label = { Text(p.nome) })
+                    FilterChip(selected = e.produto?.id == p.id, onClick = { vm.escolher(p) }, label = { Text(p.nomeCompleto()) })
                 }
             }
             if (e.produto == null) Text("Escolha um produto para ver o preço mínimo, o ponto de equilíbrio e simular preços.")

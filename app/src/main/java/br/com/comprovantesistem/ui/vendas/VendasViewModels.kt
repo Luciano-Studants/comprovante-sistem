@@ -172,7 +172,7 @@ class VendaFormViewModel @Inject constructor(
             f.copy(
                 itens = f.itens + ItemForm(
                     produtoId = p.id,
-                    descricao = p.nome,
+                    descricao = p.nomeCompleto(),
                     codigo = p.codigo,
                     custoUnitCent = p.custoCent,
                     preco = Dinheiro.paraCampo(p.precoCent),
