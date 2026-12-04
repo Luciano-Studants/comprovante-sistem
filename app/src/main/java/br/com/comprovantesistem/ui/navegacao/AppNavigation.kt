@@ -106,12 +106,15 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onAbrirRascunho = { id -> nav.navigate("vendas/form?id=$id") },
                 onAbrirDetalhe = { id -> nav.navigate("vendas/detalhe/$id") },
                 onNovoCliente = { nav.navigate("clientes/form") },
-                onAbrirCliente = { id -> nav.navigate("clientes/form?id=$id") },
+                onAbrirCliente = { id -> nav.navigate("clientes/historico/$id") },
                 onNovoProduto = { nav.navigate("produtos/form") },
                 onAbrirProduto = { id -> nav.navigate("produtos/form?id=$id") },
             )
         }
-        composable("vendas/form?id={id}", arguments = argId) {
+        composable(
+            "vendas/form?id={id}&cliente={cliente}",
+            arguments = argId + listOf(navArgument("cliente") { type = NavType.StringType; nullable = true; defaultValue = null }),
+        ) {
             VendaFormScreen(
                 onVoltar = { nav.popBackStack() },
                 onDetalhe = { id -> nav.navigate("vendas/detalhe/$id") },
@@ -148,6 +151,8 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
             ClienteHistoricoScreen(
                 onVoltar = { nav.popBackStack() },
                 onAbrirVenda = { vid -> nav.navigate("vendas/detalhe/$vid") },
+                onEditar = { cid -> nav.navigate("clientes/form?id=$cid") },
+                onNovaVenda = { cid -> nav.navigate("vendas/form?cliente=$cid") },
             )
         }
         composable("clientes/form?id={id}", arguments = argId) {

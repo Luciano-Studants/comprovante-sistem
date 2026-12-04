@@ -24,6 +24,7 @@ data class LinhaHistorico(
     val totalCent: Long,
     val status: String,
     val resumo: ResumoFinanceiro,
+    val itens: List<br.com.comprovantesistem.data.local.entity.ItemVendaEntity> = emptyList(),
 ) {
     val cancelada: Boolean get() = status == Status.CANCELADA
     val saldoCent: Long get() = if (cancelada) 0L else maxOf(resumo.saldoCent, 0L)
@@ -40,6 +41,7 @@ class ClienteHistoricoRepository @Inject constructor(
     private val clienteDao: ClienteDao,
     private val vendaDao: VendaDao,
     private val vencimentoDao: VencimentoDao,
+    private val itemVendaDao: br.com.comprovantesistem.data.local.dao.ItemVendaDao,
 ) {
     suspend fun historico(clienteId: String): HistoricoCliente? {
         val cliente = clienteDao.obter(clienteId) ?: return null
@@ -55,7 +57,7 @@ class ClienteHistoricoRepository @Inject constructor(
                 },
                 hoje = hoje,
             )
-            LinhaHistorico(v.id, v.numeroOficial?.toString() ?: v.numeroLocal, v.dataVenda, v.totalCent, v.status, resumo)
+            LinhaHistorico(v.id, v.numeroOficial?.toString() ?: v.numeroLocal, v.dataVenda, v.totalCent, v.status, resumo, itemVendaDao.porVenda(v.id))
         }
         return HistoricoCliente(
             cliente = cliente,

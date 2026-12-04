@@ -88,6 +88,7 @@ fun VendaFormScreen(
     val concluida = tela.finalizadaId != null
     val atual = if (concluida) 5 else passo
 
+    LaunchedEffect(f.cliente?.id) { if (vm.clienteDaPasta && passo == 1 && f.cliente != null) passo = 2 }
     LaunchedEffect(f.id) { if (f.id != null && passo == 1 && f.cliente != null) passo = 2 }
     LaunchedEffect(tela.descartada) { if (tela.descartada) onVoltar() }
     LaunchedEffect(tela.mensagem, tela.erro, saindo) {

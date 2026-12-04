@@ -1,5 +1,13 @@
 package br.com.comprovantesistem.ui.relatorios
 
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import br.com.comprovantesistem.data.ExportadorArquivos
+import br.com.comprovantesistem.data.FormatoExportacao
+import br.com.comprovantesistem.data.repository.ExportacaoRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -51,7 +59,11 @@ data class EstadoRelatorio(
 )
 
 @HiltViewModel
-class RelatoriosViewModel @Inject constructor(private val repo: RelatorioRepository) : ViewModel() {
+class RelatoriosViewModel @Inject constructor(
+    private val repo: RelatorioRepository,
+    private val exportacao: ExportacaoRepository,
+    private val exportador: ExportadorArquivos,
+) : ViewModel() {
     private val _estado = MutableStateFlow(EstadoRelatorio())
     val estado: StateFlow<EstadoRelatorio> = _estado.asStateFlow()
 
@@ -60,6 +72,23 @@ class RelatoriosViewModel @Inject constructor(private val repo: RelatorioReposit
     fun tipo(t: TipoPeriodo) = carregar(Periodos.doTipo(t, _estado.value.periodo.fim.coerceAtMost(Datas.hoje())))
     fun anterior() = carregar(_estado.value.periodo.anterior())
     fun proximo() = carregar(_estado.value.periodo.proximo())
+
+    /** Gera o arquivo do período mostrado na tela e entrega a janela de compartilhamento. */
+    fun exportar(vendas: Boolean, formato: FormatoExportacao, aoPronto: (Intent) -> Unit, aoFalhar: () -> Unit) {
+        val p = _estado.value.periodo
+        viewModelScope.launch {
+            try {
+                val intent = withContext(Dispatchers.IO) {
+                    val tabela = if (vendas) exportacao.vendas(p) else exportacao.gastos(p)
+                    val nome = (if (vendas) "vendas" else "gastos") + "_" + p.inicio + "_a_" + p.fim
+                    exportador.intent(tabela, formato, nome)
+                }
+                aoPronto(intent)
+            } catch (e: Exception) {
+                aoFalhar()
+            }
+        }
+    }
 
     private fun carregar(p: Periodo) {
         viewModelScope.launch {
@@ -94,6 +123,12 @@ private fun Linha(rotulo: String, valor: String, detalhe: String = "") {
 fun RelatoriosScreen(onVoltar: () -> Unit, vm: RelatoriosViewModel = hiltViewModel()) {
     val e by vm.estado.collectAsStateWithLifecycle()
     val r = e.atual
+    val contexto = LocalContext.current
+    fun exportar(vendas: Boolean, formato: FormatoExportacao) = vm.exportar(
+        vendas, formato,
+        aoPronto = { contexto.startActivity(it) },
+        aoFalhar = { Toast.makeText(contexto, "Não foi possível gerar o arquivo. Tente de novo.", Toast.LENGTH_LONG).show() },
+    )
     Tela("Relatórios", onVoltar, ajuda = "Veja quanto você vendeu, quanto gastou e quanto sobrou na semana, no mês, no semestre ou no ano. Use as setas para trocar de período.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
@@ -138,6 +173,22 @@ fun RelatoriosScreen(onVoltar: () -> Unit, vm: RelatoriosViewModel = hiltViewMod
                     Linha("Gastos ainda em aberto", din(r.gastosEmAbertoCent))
                     Linha("Compras de mercadoria", din(r.comprasMercadoriaCent), "Já refletidas no custo quando a mercadoria é vendida.")
                     Linha("Investimentos", din(r.investimentosCent), "Não entram no resultado estimado.")
+                }
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Exportar este período", style = MaterialTheme.typography.titleSmall)
+                    Text("Gera o arquivo de ${Datas.formatar(e.periodo.inicio)} a ${Datas.formatar(e.periodo.fim)} para enviar pelo WhatsApp, e-mail ou salvar no celular. PDF para ler e imprimir; planilha para abrir no Excel ou Planilhas.", style = MaterialTheme.typography.bodySmall)
+                    Text("Vendas", style = MaterialTheme.typography.titleSmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { exportar(true, FormatoExportacao.PDF) }) { Text("Vendas em PDF") }
+                        OutlinedButton(onClick = { exportar(true, FormatoExportacao.PLANILHA) }) { Text("Vendas em planilha") }
+                    }
+                    Text("Gastos", style = MaterialTheme.typography.titleSmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { exportar(false, FormatoExportacao.PDF) }) { Text("Gastos em PDF") }
+                        OutlinedButton(onClick = { exportar(false, FormatoExportacao.PLANILHA) }) { Text("Gastos em planilha") }
+                    }
                 }
             }
             if (r.gastosPorTipoCent.isNotEmpty()) {

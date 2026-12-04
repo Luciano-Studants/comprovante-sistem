@@ -45,7 +45,7 @@ class ComprovanteRepositoryTest {
             db, db.vendaDao(), db.recebimentoDao(), db.estornoAjusteDao(), db.formaPagamentoDao(), disp,
         )
         comprovantes = ComprovanteRepository(db, db.comprovanteDao(), vendas, db.lojaPerfilDao(), db.formaPagamentoDao())
-        historico = ClienteHistoricoRepository(db.clienteDao(), db.vendaDao(), db.vencimentoDao())
+        historico = ClienteHistoricoRepository(db.clienteDao(), db.vendaDao(), db.vencimentoDao(), db.itemVendaDao())
     }
 
     @After

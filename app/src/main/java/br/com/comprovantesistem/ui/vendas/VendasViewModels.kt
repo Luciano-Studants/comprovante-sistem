@@ -96,7 +96,14 @@ class VendaFormViewModel @Inject constructor(
     init {
         val id: String? = savedStateHandle["id"]
         if (id != null) carregarRascunho(id)
+        val clienteInicial: String? = savedStateHandle["cliente"]
+        if (clienteInicial != null) {
+            viewModelScope.launch { clienteRepo.obter(clienteInicial)?.let { escolherCliente(it) } }
+        }
     }
+
+    /** Veio da pasta de um cliente: o passo "Quem está comprando?" já está respondido. */
+    val clienteDaPasta: Boolean = savedStateHandle.get<String>("cliente") != null
 
     private fun carregarRascunho(id: String) {
         viewModelScope.launch {
