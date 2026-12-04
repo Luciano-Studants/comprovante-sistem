@@ -20,6 +20,7 @@ enum class FormatoArquivo(val extensao: String, val mime: String) {
 @Singleton
 class ComprovanteArquivos @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val personalizacao: br.com.comprovantesistem.data.PersonalizacaoComprovante,
 ) {
     private val renderer = ComprovanteRenderer()
 
@@ -29,9 +30,12 @@ class ComprovanteArquivos @Inject constructor(
         return "comprovante_${tipo}_${numero}_v${d.versaoDocumento}.${formato.extensao}"
     }
 
-    fun bytes(d: ComprovanteDados, formato: FormatoArquivo): ByteArray = when (formato) {
-        FormatoArquivo.PNG -> renderer.png(d)
-        FormatoArquivo.PDF -> renderer.pdf(d)
+    fun bytes(d: ComprovanteDados, formato: FormatoArquivo): ByteArray {
+        val estilo = personalizacao.estilo()
+        return when (formato) {
+            FormatoArquivo.PNG -> renderer.png(d, estilo)
+            FormatoArquivo.PDF -> renderer.pdf(d, estilo)
+        }
     }
 
     fun intentCompartilhar(d: ComprovanteDados, formato: FormatoArquivo): Intent {

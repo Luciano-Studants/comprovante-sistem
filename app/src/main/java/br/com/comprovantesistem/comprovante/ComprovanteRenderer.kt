@@ -26,7 +26,7 @@ import java.time.format.DateTimeFormatter
  */
 class ComprovanteRenderer {
 
-    private class Pintor(val canvas: Canvas, val largura: Int) {
+    private class Pintor(val canvas: Canvas, val largura: Int, val estilo: EstiloComprovante) {
         val margem = 40f
         val util get() = largura - 2 * margem
         var y = margem
@@ -64,19 +64,29 @@ class ComprovanteRenderer {
         }
 
         fun divisor() {
-            val p = Paint().apply { color = Color.LTGRAY; strokeWidth = 2f }
+            val p = Paint().apply { color = Color.argb(110, Color.red(estilo.destaque), Color.green(estilo.destaque), Color.blue(estilo.destaque)); strokeWidth = 2f }
             y += 4f
             canvas.drawLine(margem, y, margem + util, y, p)
             y += 12f
         }
 
         fun espaco(v: Float = 10f) { y += v }
+
+        /** Logotipo centralizado no topo, no máximo 120 px de altura. */
+        fun logo(bmp: Bitmap) {
+            val escala = minOf(util / bmp.width, ALTURA_LOGO / bmp.height)
+            val w = bmp.width * escala; val h = bmp.height * escala
+            val x = margem + (util - w) / 2f
+            canvas.drawBitmap(bmp, null, android.graphics.RectF(x, y, x + w, y + h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+            y += h + 12f
+        }
     }
 
-    private fun desenhar(canvas: Canvas, largura: Int, d: ComprovanteDados): Int {
-        val p = Pintor(canvas, largura)
+    private fun desenhar(canvas: Canvas, largura: Int, d: ComprovanteDados, estilo: EstiloComprovante): Int {
+        val p = Pintor(canvas, largura, estilo)
         val centro = Layout.Alignment.ALIGN_CENTER
-        p.bloco(d.loja.nome, 34f, negrito = true, alinhamento = centro)
+        estilo.logo?.let { p.logo(it) }
+        p.bloco(d.loja.nome, 34f, negrito = true, cor = estilo.destaque, alinhamento = centro)
         d.loja.proprietario?.let { p.bloco(it, 20f, alinhamento = centro) }
         d.loja.documento?.let { p.bloco(it, 20f, alinhamento = centro) }
         d.loja.endereco?.let { p.bloco(it, 20f, alinhamento = centro) }
@@ -84,7 +94,7 @@ class ComprovanteRenderer {
         p.divisor()
 
         val titulo = if (d.tipo == TipoDocumento.PAGAMENTO) "COMPROVANTE DE PAGAMENTO" else "COMPROVANTE DE VENDA"
-        p.bloco(titulo, 28f, negrito = true, alinhamento = centro)
+        p.bloco(titulo, 28f, negrito = true, cor = estilo.destaque, alinhamento = centro)
         p.bloco("Venda ${d.vendaNumero} · versão ${d.versaoDocumento}", 20f, alinhamento = centro)
         p.espaco()
         p.linha("Cliente", d.clienteNome)
@@ -93,7 +103,7 @@ class ComprovanteRenderer {
         p.divisor()
 
         d.pagamento?.let { pg ->
-            p.bloco("Pagamento recebido", 24f, negrito = true)
+            p.bloco("Pagamento recebido", 24f, negrito = true, cor = estilo.destaque)
             p.linha("Valor", Dinheiro.formatar(pg.valorCent), negrito = true)
             p.linha("Data", Datas.isoParaTela(pg.dataEfetiva))
             p.linha("Forma", pg.forma)
@@ -103,7 +113,7 @@ class ComprovanteRenderer {
         }
 
         if (d.tipo == TipoDocumento.VENDA) {
-            p.bloco("Itens", 24f, negrito = true)
+            p.bloco("Itens", 24f, negrito = true, cor = estilo.destaque)
             d.itens.forEach { i ->
                 val qtd = Numeros.milliParaCampo(i.qtdMilli)
                 p.linha("$qtd x ${i.descricao}", Dinheiro.formatar(i.liquidoCent))
@@ -115,7 +125,7 @@ class ComprovanteRenderer {
             p.linha("Total", Dinheiro.formatar(d.totalCent), 26f, negrito = true)
             p.divisor()
             if (d.parcelas.isNotEmpty()) {
-                p.bloco("Parcelas", 24f, negrito = true)
+                p.bloco("Parcelas", 24f, negrito = true, cor = estilo.destaque)
                 d.parcelas.forEach { p.linha("${it.numero}. ${Datas.isoParaTela(it.data)}", Dinheiro.formatar(it.valorCent)) }
                 p.divisor()
             }
@@ -137,21 +147,21 @@ class ComprovanteRenderer {
         return (p.y + p.margem).toInt()
     }
 
-    private fun gravar(d: ComprovanteDados): Pair<Picture, Int> {
+    private fun gravar(d: ComprovanteDados, estilo: EstiloComprovante): Pair<Picture, Int> {
         val pic = Picture()
         // primeira passada: mede a altura; a Picture é regravada com a altura exata
         val medida = Picture()
-        val altura = desenhar(medida.beginRecording(LARGURA, 20_000), LARGURA, d).also { medida.endRecording() }
-        desenhar(pic.beginRecording(LARGURA, altura), LARGURA, d)
+        val altura = desenhar(medida.beginRecording(LARGURA, 20_000), LARGURA, d, estilo).also { medida.endRecording() }
+        desenhar(pic.beginRecording(LARGURA, altura), LARGURA, d, estilo)
         pic.endRecording()
         return pic to altura
     }
 
-    fun png(d: ComprovanteDados): ByteArray {
-        val (pic, altura) = gravar(d)
+    fun png(d: ComprovanteDados, estilo: EstiloComprovante = EstiloComprovante()): ByteArray {
+        val (pic, altura) = gravar(d, estilo)
         val bmp = Bitmap.createBitmap(LARGURA, altura, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        c.drawColor(Color.WHITE)
+        c.drawColor(estilo.fundo)
         c.drawPicture(pic)
         return ByteArrayOutputStream().use { out ->
             bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -160,13 +170,13 @@ class ComprovanteRenderer {
         }
     }
 
-    fun pdf(d: ComprovanteDados): ByteArray {
-        val (pic, altura) = gravar(d)
+    fun pdf(d: ComprovanteDados, estilo: EstiloComprovante = EstiloComprovante()): ByteArray {
+        val (pic, altura) = gravar(d, estilo)
         val escala = PDF_LARGURA / LARGURA.toFloat()
         val doc = PdfDocument()
         val info = PdfDocument.PageInfo.Builder(PDF_LARGURA, (altura * escala).toInt().coerceAtLeast(1), 1).create()
         val pagina = doc.startPage(info)
-        pagina.canvas.drawColor(Color.WHITE)
+        pagina.canvas.drawColor(estilo.fundo)
         pagina.canvas.scale(escala, escala)
         pagina.canvas.drawPicture(pic)
         doc.finishPage(pagina)
@@ -180,5 +190,6 @@ class ComprovanteRenderer {
     private companion object {
         const val LARGURA = 800
         const val PDF_LARGURA = 595
+        const val ALTURA_LOGO = 120f
     }
 }

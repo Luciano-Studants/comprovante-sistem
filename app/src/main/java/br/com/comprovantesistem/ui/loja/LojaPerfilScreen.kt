@@ -88,7 +88,7 @@ fun LojaPerfilScreen(
     vm: LojaPerfilViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
-    Tela("Dados da loja", onVoltar, ajuda = "O nome, o telefone e o logotipo da sua loja aparecem nos comprovantes que você envia aos clientes.") { padding ->
+    Tela("Dados da loja", onVoltar, ajuda = "O nome, o telefone e o rodapé da sua loja aparecem nos comprovantes que você envia aos clientes.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),

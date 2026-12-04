@@ -27,6 +27,7 @@ fun MaisScreen(
     onAvisos: () -> Unit,
     onLoja: () -> Unit,
     onFormas: () -> Unit,
+    onPersonalizar: () -> Unit,
     onAtualizacao: () -> Unit,
     onBloquear: (() -> Unit)? = null,
     prefs: br.com.comprovantesistem.ui.preferencias.PreferenciasViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
@@ -42,7 +43,8 @@ fun MaisScreen(
                 Column {
                     LinhaMenu(Icones.Grafico, "Relatórios", "Como foi a semana, o mês, o semestre e o ano", onRelatorios)
                     LinhaMenu(Icones.Sino, "Avisos", "Recomendações para o seu negócio", onAvisos)
-                    LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone e logotipo", onLoja)
+                    LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone, endereço e rodapé", onLoja)
+                    LinhaMenu(Icones.Recibo, "Personalizar comprovante", "Logo e cor de fundo do comprovante", onPersonalizar)
                     LinhaMenu(Icones.Dinheiro, "Formas de pagamento", "Dinheiro, Pix, cartão e outras", onFormas)
                     LinhaMenu(Icones.Busca, "Tamanho da letra", br.com.comprovantesistem.data.PreferenciasApp.ROTULOS[tamanho]) { dialogo = "letra" }
                     LinhaMenu(Icones.Caminhao, "Atualizar o app", "Buscar a versão mais nova", onAtualizacao)
