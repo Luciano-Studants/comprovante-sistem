@@ -147,6 +147,38 @@ class GastosRepository @Inject constructor(
         ResultadoGasto.Sucesso to novos.map { it.id }
     }
 
+    /**
+     * Edita um lançamento já salvo. Conta paga só aceita nome, fornecedor e observações (para mudar valor ou datas,
+     * desfaça o pagamento antes). Conta cancelada não se edita. Repetições não são alteradas: cada mês é editado à parte.
+     */
+    suspend fun editar(id: String, d: LancamentoParaSalvar): ResultadoGasto = db.withTransaction {
+        val l = lancamentoDao.obter(id) ?: return@withTransaction ResultadoGasto.Invalido(mapOf("geral" to "Conta não encontrada."))
+        if (l.situacao == SituacaoLancamento.CANCELADA) {
+            return@withTransaction ResultadoGasto.Invalido(mapOf("geral" to "Conta cancelada não pode ser editada."))
+        }
+        val paga = l.situacao == SituacaoLancamento.PAGA
+        val erros = buildMap {
+            if (d.descricao.isBlank()) put("descricao", "Informe o nome da conta.")
+            if (!paga) {
+                if (d.categoriaId == null || categoriaDao.obter(d.categoriaId) == null) put("categoria", "Escolha a categoria.")
+                if ((d.valorCent ?: 0) <= 0) put("valor", "Informe um valor maior que zero.")
+            }
+        }
+        if (erros.isNotEmpty()) return@withTransaction ResultadoGasto.Invalido(erros)
+        val novo = if (paga) {
+            l.copy(descricao = d.descricao.trim(), fornecedorId = d.fornecedorId, observacoes = d.observacoes?.trim()?.ifEmpty { null })
+        } else {
+            val situacao = if (d.situacaoInicial == SituacaoLancamento.PREVISTA) SituacaoLancamento.PREVISTA else SituacaoLancamento.PENDENTE
+            l.copy(
+                categoriaId = d.categoriaId!!, fornecedorId = d.fornecedorId, descricao = d.descricao.trim(), valorCent = d.valorCent!!,
+                dataCompetencia = d.dataCompetencia.toString(), vencimento = d.vencimento.toString(), situacao = situacao,
+                observacoes = d.observacoes?.trim()?.ifEmpty { null },
+            )
+        }
+        lancamentoDao.atualizar(novo)
+        ResultadoGasto.Sucesso
+    }
+
     /** Marca como pago (pendente ou previsto). */
     suspend fun pagar(id: String, dataPagamento: LocalDate, formaPagamentoId: String?): String? {
         val l = lancamentoDao.obter(id) ?: return "Lançamento não encontrado."

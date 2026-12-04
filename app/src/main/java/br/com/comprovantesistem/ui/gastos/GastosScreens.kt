@@ -61,6 +61,7 @@ private fun rotuloSituacao(s: String, vencido: Boolean) = when (s) {
 fun GastosScreen(
     onVoltar: () -> Unit,
     onNovo: () -> Unit,
+    onEditar: (String) -> Unit = {},
     vm: GastosViewModel = hiltViewModel(),
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
@@ -158,6 +159,9 @@ fun GastosScreen(
                     if (l.situacao == SituacaoLancamento.PENDENTE || l.situacao == SituacaoLancamento.PREVISTA) {
                         TextButton(onClick = { pagando = linha; selecionado = null }) { Text("Marcar como pago") }
                     }
+                    if (l.situacao != SituacaoLancamento.CANCELADA) {
+                        TextButton(onClick = { selecionado = null; onEditar(l.id) }) { Text("Editar esta conta") }
+                    }
                     if (l.situacao == SituacaoLancamento.PREVISTA) {
                         TextButton(onClick = { vm.confirmarPrevisao(l.id); selecionado = null }) { Text("Confirmar como conta a pagar") }
                     }
@@ -218,10 +222,12 @@ fun GastoFormScreen(
     val f = e.form
     val paga = f.situacao == SituacaoLancamento.PAGA
 
-    var maisDetalhes by remember { mutableStateOf(false) }
+    var maisDetalhes by remember { mutableStateOf(editando) }
+    LaunchedEffect(editando) { if (editando) maisDetalhes = true }
     val repete = (f.repeticoes.toIntOrNull() ?: 1) > 1
+    val editando = e.editando
     Tela(
-        "Pagar uma conta",
+        if (editando) "Editar conta" else "Pagar uma conta",
         onVoltar,
         ajuda = "Anote uma conta que você pagou ou vai pagar: aluguel, luz, internet, fornecedor... Se ela se repete todo mês, ligue \"Repetir todo mês\".",
     ) { padding ->
@@ -229,6 +235,11 @@ fun GastoFormScreen(
             modifier = Modifier.padding(padding).padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (e.editandoPaga) {
+                Text("Esta conta já foi paga. Aqui você muda só o nome, o fornecedor e as observações. Para mudar o valor ou as datas, volte e use \"Desfazer pagamento\".", style = MaterialTheme.typography.bodyMedium)
+            }
+            e.erros["geral"]?.let { Text(it, color = Cores.Vermelho) }
+            if (!e.editandoPaga) {
             Text("Que conta é essa?", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 categorias.filter { it.ativa }.forEach { c ->
@@ -239,7 +250,7 @@ fun GastoFormScreen(
             e.erros["categoria"]?.let { Text(it, color = Cores.Vermelho) }
 
             CampoTexto(f.valor, { v -> vm.alterar { it.copy(valor = v) } }, "Valor (R$)", e.erros["valor"], KeyboardType.Decimal)
-            Segmentado(listOf("Já paguei", "Vou pagar depois"), if (paga) 0 else 1, { i ->
+            if (!editando) Segmentado(listOf("Já paguei", "Vou pagar depois"), if (paga) 0 else 1, { i ->
                 vm.alterar { it.copy(situacao = if (i == 0) SituacaoLancamento.PAGA else SituacaoLancamento.PENDENTE) }
             })
             CampoData(
@@ -253,7 +264,7 @@ fun GastoFormScreen(
                         ChipFiltro(fp.nome, f.formaId == fp.id) { vm.alterar { it.copy(formaId = if (it.formaId == fp.id) null else fp.id) } }
                     }
                 }
-            } else {
+            } else if (!editando) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -269,6 +280,7 @@ fun GastoFormScreen(
                         "Por quantos meses?", e.erros["repeticoes"], KeyboardType.Number,
                     )
                 }
+            }
             }
             e.erros["situacao"]?.let { Text(it, color = Cores.Vermelho) }
             e.erros["forma"]?.let { Text(it, color = Cores.Vermelho) }
@@ -294,7 +306,7 @@ fun GastoFormScreen(
                     vm.salvar()
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (paga) "Registrar pagamento" else "Guardar conta") }
+            ) { Text(if (editando) "Salvar alterações" else if (paga) "Registrar pagamento" else "Guardar conta") }
         }
     }
 

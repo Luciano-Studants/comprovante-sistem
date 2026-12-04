@@ -123,4 +123,35 @@ class CompraRepositoryTest {
         assertTrue(repo.registrar(compra(p, 1_000, d1).copy(descontoGeralCent = 999_999)) is ResultadoCompra.Invalido)
         assertEquals(0, db.compraDao().listar().first().size)
     }
+
+    @Test
+    fun corrigirCompraSubstituiAAntigaEAjustaOCusto() = runBlocking {
+        val p = produto()
+        val antiga = repo.registrar(compra(p, 1_000, d1, lancar = SituacaoLancamento.PENDENTE)) as ResultadoCompra.Sucesso
+        val r = repo.corrigir(antiga.compraId, compra(p, 1_300, d1, lancar = SituacaoLancamento.PENDENTE)) as ResultadoCompra.Sucesso
+        assertEquals("cancelada", repo.obter(antiga.compraId)!!.situacao)
+        assertTrue(repo.obter(antiga.compraId)!!.observacoes!!.contains("Corrigida"))
+        assertEquals("ativa", repo.obter(r.compraId)!!.situacao)
+        assertEquals(1_300L, db.produtoDao().obter(p)!!.custoCent)
+        assertEquals(listOf(1_300L), repo.historico(p).first().map { it.custoUnitCent })
+    }
+
+    @Test
+    fun corrigirComGastoPagoPedeParaDesfazerOPagamento() = runBlocking {
+        val p = produto()
+        val antiga = repo.registrar(compra(p, 1_000, d1, lancar = SituacaoLancamento.PAGA)) as ResultadoCompra.Sucesso
+        val r = repo.corrigir(antiga.compraId, compra(p, 1_300, d1))
+        assertTrue(r is ResultadoCompra.Invalido)
+        assertEquals("ativa", repo.obter(antiga.compraId)!!.situacao)
+        assertEquals(1_000L, db.produtoDao().obter(p)!!.custoCent)
+    }
+
+    @Test
+    fun correcaoInvalidaNaoPerdeACompraOriginal() = runBlocking {
+        val p = produto()
+        val antiga = repo.registrar(compra(p, 1_000, d1)) as ResultadoCompra.Sucesso
+        val vazia = CompraParaSalvar(fornecedorId = null, dataCompra = d1, itens = emptyList())
+        assertTrue(repo.corrigir(antiga.compraId, vazia) is ResultadoCompra.Invalido)
+        assertEquals("ativa", repo.obter(antiga.compraId)!!.situacao)
+    }
 }

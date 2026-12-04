@@ -180,14 +180,20 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         composable("alertas") { AlertasScreen(onVoltar = { nav.popBackStack() }, onPrecificar = { id -> nav.navigate("precificacao?id=$id") }) }
         composable("relatorios") { RelatoriosScreen(onVoltar = { nav.popBackStack() }) }
         composable("precificacao/parametros") { ParametrosPrecificacaoScreen(onVoltar = { nav.popBackStack() }) }
-        composable("compras") { ComprasScreen(onVoltar = { nav.popBackStack() }, onNova = { nav.navigate("compras/form") }) }
-        composable("compras/form") { CompraFormScreen(onVoltar = { nav.popBackStack() }) }
+        composable("compras") { ComprasScreen(onVoltar = { nav.popBackStack() }, onNova = { nav.navigate("compras/form") }, onCorrigir = { nav.navigate("compras/form?corrigir=$it") }) }
+        composable(
+            "compras/form?corrigir={corrigir}",
+            arguments = listOf(navArgument("corrigir") { type = NavType.StringType; defaultValue = "" }),
+        ) { CompraFormScreen(onVoltar = { nav.popBackStack() }) }
         composable(
             "produtos/custos/{id}",
             arguments = listOf(navArgument("id") { type = NavType.StringType }),
         ) { ProdutoCustosScreen(onVoltar = { nav.popBackStack() }) }
-        composable("gastos") { GastosScreen(onVoltar = { nav.popBackStack() }, onNovo = { nav.navigate("gastos/form") }) }
-        composable("gastos/form") { GastoFormScreen(onVoltar = { nav.popBackStack() }) }
+        composable("gastos") { GastosScreen(onVoltar = { nav.popBackStack() }, onNovo = { nav.navigate("gastos/form") }, onEditar = { nav.navigate("gastos/form?id=$it") }) }
+        composable(
+            "gastos/form?id={id}",
+            arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" }),
+        ) { GastoFormScreen(onVoltar = { nav.popBackStack() }) }
         composable("atualizacao") { AtualizacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("personalizar-comprovante") { PersonalizarComprovanteScreen(onVoltar = { nav.popBackStack() }) }
         composable("backup") { br.com.comprovantesistem.ui.backup.BackupScreen(onVoltar = { nav.popBackStack() }) }

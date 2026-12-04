@@ -129,6 +129,10 @@ data class GastoForm(
 
 data class EstadoGastoForm(
     val form: GastoForm = GastoForm(),
+    /** true quando está editando uma conta já salva. */
+    val editando: Boolean = false,
+    /** true quando a conta editada já está paga (só nome, fornecedor e observações mudam). */
+    val editandoPaga: Boolean = false,
     val erros: Map<String, String> = emptyMap(),
     val salvo: Boolean = false,
     val aviso: String? = null,
@@ -138,7 +142,10 @@ data class EstadoGastoForm(
 class GastoFormViewModel @Inject constructor(
     private val repo: GastosRepository,
     formasRepo: FormaPagamentoRepository,
+    estadoSalvo: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
+    private val idEditado: String? = estadoSalvo.get<String>("id")?.takeIf { it.isNotBlank() }
+
     private val _estado = MutableStateFlow(EstadoGastoForm())
     val estado: StateFlow<EstadoGastoForm> = _estado.asStateFlow()
 
@@ -151,7 +158,26 @@ class GastoFormViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
-        viewModelScope.launch { repo.garantirCategoriasPadrao() }
+        viewModelScope.launch {
+            repo.garantirCategoriasPadrao()
+            idEditado?.let { id ->
+                repo.obter(id)?.let { l ->
+                    _estado.update {
+                        it.copy(
+                            editando = true,
+                            editandoPaga = l.situacao == SituacaoLancamento.PAGA,
+                            form = GastoForm(
+                                categoriaId = l.categoriaId, fornecedorId = l.fornecedorId, descricao = l.descricao,
+                                valor = Dinheiro.paraCampo(l.valorCent),
+                                competencia = Datas.isoParaTela(l.dataCompetencia), vencimento = Datas.isoParaTela(l.vencimento),
+                                situacao = l.situacao, formaId = l.formaPagamentoId, repeticoes = "1",
+                                observacoes = l.observacoes.orEmpty(),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
     }
 
     fun alterar(bloco: (GastoForm) -> GastoForm) = _estado.update { it.copy(form = bloco(it.form)) }
@@ -166,6 +192,18 @@ class GastoFormViewModel @Inject constructor(
 
     fun salvar() {
         val f = _estado.value.form
+        if (_estado.value.editandoPaga) {
+            // conta paga: só nome, fornecedor e observações mudam; os demais campos são ignorados
+            viewModelScope.launch {
+                val hoje = Datas.hoje()
+                val r = repo.editar(idEditado!!, LancamentoParaSalvar(f.categoriaId, f.fornecedorId, f.descricao, 1, hoje, hoje, f.situacao, null, 1, f.observacoes))
+                when (r) {
+                    ResultadoGasto.Sucesso -> _estado.update { it.copy(salvo = true, erros = emptyMap()) }
+                    is ResultadoGasto.Invalido -> _estado.update { it.copy(erros = r.erros) }
+                }
+            }
+            return
+        }
         val erros = mutableMapOf<String, String>()
         val competencia = Datas.parse(f.competencia) ?: run { erros["competencia"] = "Data inválida (DD/MM/AAAA)."; null }
         val vencimento = Datas.parse(f.vencimento) ?: run { erros["vencimento"] = "Data inválida (DD/MM/AAAA)."; null }
@@ -178,13 +216,11 @@ class GastoFormViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            val r = repo.criar(
-                LancamentoParaSalvar(
-                    f.categoriaId, f.fornecedorId, f.descricao, valor, competencia, vencimento,
-                    f.situacao, f.formaId, repeticoes ?: 1, f.observacoes,
-                ),
-                dataPagamentoInicial = vencimento,
+            val dados = LancamentoParaSalvar(
+                f.categoriaId, f.fornecedorId, f.descricao, valor, competencia, vencimento,
+                f.situacao, f.formaId, repeticoes ?: 1, f.observacoes,
             )
+            val r = if (idEditado != null) repo.editar(idEditado, dados) else repo.criar(dados, dataPagamentoInicial = vencimento)
             when (r) {
                 ResultadoGasto.Sucesso -> _estado.update { it.copy(salvo = true, erros = emptyMap()) }
                 is ResultadoGasto.Invalido -> _estado.update { it.copy(erros = r.erros) }

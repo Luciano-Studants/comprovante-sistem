@@ -96,6 +96,8 @@ data class EstadoCompraForm(
     val erro: String? = null,
     val salvo: Boolean = false,
     val variacoes: List<VariacaoProduto> = emptyList(),
+    /** true quando está corrigindo uma compra já salva. */
+    val corrigindo: Boolean = false,
 )
 
 @HiltViewModel
@@ -103,8 +105,32 @@ class CompraFormViewModel @Inject constructor(
     private val repo: CompraRepository,
     private val gastos: GastosRepository,
     private val produtosRepo: ProdutoRepository,
+    estadoSalvo: SavedStateHandle,
 ) : ViewModel() {
-    private val _estado = MutableStateFlow(EstadoCompraForm())
+    private val idCorrigido: String? = estadoSalvo.get<String>("corrigir")?.takeIf { it.isNotBlank() }
+    private val _estado = MutableStateFlow(EstadoCompraForm(corrigindo = idCorrigido != null))
+
+    init {
+        idCorrigido?.let { id ->
+            viewModelScope.launch {
+                val c = repo.obter(id) ?: return@launch
+                val itens = repo.itens(id).map { i ->
+                    ItemForm(i.produtoId, produtosRepo.obter(i.produtoId)?.nomeCompleto() ?: "—", i.qtdMilli, i.precoUnitCent, i.descontoItemCent)
+                }
+                val lancamento = c.lancamentoId?.let { gastos.obter(it) }
+                val criterio = CriterioRateio.deCodigo(c.criterioRateio)
+                fun campo(v: Long) = if (v > 0) Dinheiro.paraCampo(v) else ""
+                alterar {
+                    CompraForm(
+                        fornecedorId = c.fornecedorId, data = Datas.isoParaTela(c.dataCompra),
+                        frete = campo(c.freteCent), seguro = campo(c.seguroCent), outros = campo(c.outrosCent),
+                        descontoGeral = campo(c.descontoGeralCent), criterio = criterio,
+                        lancarGasto = lancamento?.let { SituacaoLancamento.PENDENTE }, observacoes = c.observacoes.orEmpty(), itens = itens,
+                    )
+                }
+            }
+        }
+    }
     val estado: StateFlow<EstadoCompraForm> = _estado.asStateFlow()
 
     val fornecedores: StateFlow<List<FornecedorEntity>> = gastos.fornecedores()
@@ -185,12 +211,11 @@ class CompraFormViewModel @Inject constructor(
             return _estado.update { it.copy(erro = "Confira os valores digitados.") }
         }
         viewModelScope.launch {
-            val r = repo.registrar(
-                CompraParaSalvar(
-                    f.fornecedorId, data, f.itens.map { ItemCompraParaSalvar(it.produtoId, it.qtdMilli, it.precoCent, it.descontoCent) },
-                    frete, seguro, outros, desc, f.criterio, f.lancarGasto, f.observacoes,
-                ),
+            val dados = CompraParaSalvar(
+                f.fornecedorId, data, f.itens.map { ItemCompraParaSalvar(it.produtoId, it.qtdMilli, it.precoCent, it.descontoCent) },
+                frete, seguro, outros, desc, f.criterio, f.lancarGasto, f.observacoes,
             )
+            val r = if (idCorrigido != null) repo.corrigir(idCorrigido, dados) else repo.registrar(dados)
             when (r) {
                 is ResultadoCompra.Sucesso -> _estado.update { it.copy(salvo = true, variacoes = r.variacoes, erro = null) }
                 is ResultadoCompra.Invalido -> _estado.update { it.copy(erro = r.mensagem) }

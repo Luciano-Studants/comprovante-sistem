@@ -157,6 +157,31 @@ class CompraRepository @Inject constructor(
         null
     }
 
+    /**
+     * Corrige uma compra já salva: a original é cancelada (fica no histórico, marcada como corrigida) e a nova
+     * assume o lugar. Se o gasto da original já foi pago, é preciso desfazer o pagamento antes.
+     * Vendas já feitas mantêm o custo que tinham.
+     */
+    suspend fun corrigir(compraId: String, nova: CompraParaSalvar): ResultadoCompra = try {
+        corrigirNaTransacao(compraId, nova)
+    } catch (e: ErroCorrecao) {
+        ResultadoCompra.Invalido(e.mensagem)
+    }
+
+    private suspend fun corrigirNaTransacao(compraId: String, nova: CompraParaSalvar): ResultadoCompra = db.withTransaction {
+        val antiga = compraDao.obter(compraId) ?: return@withTransaction ResultadoCompra.Invalido("Compra não encontrada.")
+        if (antiga.situacao == SituacaoCompra.CANCELADA) return@withTransaction ResultadoCompra.Invalido("Compra cancelada não pode ser corrigida.")
+        val erro = cancelar(compraId)
+        if (erro != null) return@withTransaction ResultadoCompra.Invalido(erro)
+        val nota = "Corrigida em " + br.com.comprovantesistem.domain.Datas.formatar(br.com.comprovantesistem.domain.Datas.hoje())
+        compraDao.obter(compraId)?.let { compraDao.atualizar(it.copy(observacoes = listOfNotNull(it.observacoes, nota).joinToString(" · "))) }
+        val r = registrar(nova)
+        if (r is ResultadoCompra.Invalido) throw ErroCorrecao(r.mensagem) // desfaz o cancelamento
+        r
+    }
+
+    class ErroCorrecao(val mensagem: String) : RuntimeException(mensagem)
+
     /** O custo de referência do produto é o da compra ativa mais recente (por data); sem compras ativas, fica como está. */
     private suspend fun atualizarCustoReferencia(produtoId: String) {
         val ultimo = compraDao.historicoAtivoUmaVez(produtoId).firstOrNull() ?: return

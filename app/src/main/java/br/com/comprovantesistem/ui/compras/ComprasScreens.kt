@@ -54,6 +54,7 @@ private fun textoVariacao(anterior: Long, novo: Long, bp: Long?): String {
 fun ComprasScreen(
     onVoltar: () -> Unit,
     onNova: () -> Unit,
+    onCorrigir: (String) -> Unit = {},
     vm: ComprasViewModel = hiltViewModel(),
 ) {
     val compras by vm.compras.collectAsStateWithLifecycle()
@@ -100,7 +101,10 @@ fun ComprasScreen(
             },
             confirmButton = {
                 if (d.compra.situacao == SituacaoCompra.ATIVA) {
-                    TextButton(onClick = { vm.cancelar(d.compra.id) }) { Text("Cancelar compra") }
+                    Column {
+                        TextButton(onClick = { vm.fechar(); onCorrigir(d.compra.id) }) { Text("Corrigir esta compra") }
+                        TextButton(onClick = { vm.cancelar(d.compra.id) }) { Text("Cancelar compra") }
+                    }
                 }
             },
             dismissButton = { TextButton(onClick = vm::fechar) { Text("Fechar") } },
@@ -125,8 +129,9 @@ fun CompraFormScreen(
     if (e.salvo && e.variacoes.isEmpty()) LaunchedEffect(Unit) { onVoltar() }
 
     var maisCustos by remember { mutableStateOf(false) }
+    LaunchedEffect(e.corrigindo) { if (e.corrigindo) maisCustos = true }
     Tela(
-        "Comprar mercadoria",
+        if (e.corrigindo) "Corrigir compra" else "Comprar mercadoria",
         onVoltar,
         ajuda = "Registre o que você comprou para revender. O app soma frete e descontos e mostra o custo real de cada produto, para você saber o preço certo de venda.",
     ) { padding ->
@@ -199,7 +204,7 @@ fun CompraFormScreen(
             }
             e.erro?.let { Text(it, color = Cores.Vermelho) }
             Button(onClick = vm::salvar, enabled = f.itens.isNotEmpty() && e.previa != null, modifier = Modifier.fillMaxWidth()) {
-                Text("Guardar compra")
+                Text(if (e.corrigindo) "Salvar correção" else "Guardar compra")
             }
         }
     }

@@ -109,4 +109,41 @@ class GastosRepositoryTest {
         assertNotNull(repo.criarCategoria("SEGUROS", "fixa"))
         assertNotNull(repo.criarCategoria("X", "tipo-invalido"))
     }
+
+    @Test
+    fun editarContaPendenteMudaValorEDatas() = runBlocking {
+        val cat = categoria()
+        val id = repo.criarComIds(novo(cat)).second.single()
+        val nova = novo(cat, valor = 180_000).copy(descricao = "Aluguel corrigido", vencimento = LocalDate.of(2027, 2, 5))
+        assertEquals(ResultadoGasto.Sucesso, repo.editar(id, nova))
+        val l = repo.obter(id)!!
+        assertEquals(180_000L, l.valorCent)
+        assertEquals("Aluguel corrigido", l.descricao)
+        assertEquals("2027-02-05", l.vencimento)
+        assertEquals(SituacaoLancamento.PENDENTE, l.situacao)
+    }
+
+    @Test
+    fun editarContaPagaSoMudaNomeFornecedorEObservacoes() = runBlocking {
+        val cat = categoria()
+        val id = repo.criarComIds(novo(cat, situacao = SituacaoLancamento.PAGA)).second.single()
+        val r = repo.editar(id, novo(cat, valor = 1).copy(descricao = "Outro nome", observacoes = "paga no pix"))
+        assertEquals(ResultadoGasto.Sucesso, r)
+        val l = repo.obter(id)!!
+        assertEquals(150_000L, l.valorCent) // valor não muda
+        assertEquals(SituacaoLancamento.PAGA, l.situacao)
+        assertEquals("Outro nome", l.descricao)
+        assertEquals("paga no pix", l.observacoes)
+    }
+
+    @Test
+    fun contaCanceladaNaoEditaEValorZeroEhRecusado() = runBlocking {
+        val cat = categoria()
+        val id = repo.criarComIds(novo(cat)).second.single()
+        val ruim = repo.editar(id, novo(cat, valor = 0)) as ResultadoGasto.Invalido
+        assertNotNull(ruim.erros["valor"])
+        repo.cancelar(id)
+        val r = repo.editar(id, novo(cat)) as ResultadoGasto.Invalido
+        assertNotNull(r.erros["geral"])
+    }
 }
