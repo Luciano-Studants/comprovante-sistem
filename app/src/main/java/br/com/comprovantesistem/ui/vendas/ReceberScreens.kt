@@ -96,7 +96,7 @@ fun ReceberQuemScreen(
             }
         }
     }
-    lembrando?.let { DialogoLembreteCobranca(it) { lembrando = null } }
+    lembrando?.let { DialogoLembreteCobranca(it, aoFechar = { lembrando = null }) }
 }
 
 /** Receber, passo 2: quanto pagou, como pagou, data e conferência do que ainda falta. */
