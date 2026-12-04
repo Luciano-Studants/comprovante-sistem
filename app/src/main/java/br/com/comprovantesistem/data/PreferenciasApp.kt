@@ -24,6 +24,15 @@ class PreferenciasApp @Inject constructor(@ApplicationContext contexto: Context)
     /** 0 = igual ao celular, 1 = claro, 2 = escuro. */
     val modoTema: StateFlow<Int> = _modoTema.asStateFlow()
 
+    private val _ultimoBackup = MutableStateFlow(prefs.getString(CHAVE_BACKUP, null))
+    /** Data (AAAA-MM-DD) do último backup feito neste aparelho. */
+    val ultimoBackup: StateFlow<String?> = _ultimoBackup.asStateFlow()
+
+    fun registrarBackup(dataIso: String) {
+        prefs.edit().putString(CHAVE_BACKUP, dataIso).apply()
+        _ultimoBackup.value = dataIso
+    }
+
     fun definirModoTema(modo: Int) {
         val m = modo.coerceIn(0, 2)
         prefs.edit().putInt(CHAVE_TEMA, m).apply()
@@ -43,6 +52,7 @@ class PreferenciasApp @Inject constructor(@ApplicationContext contexto: Context)
 
     companion object {
         private const val CHAVE_LETRA = "tamanho_letra"
+        private const val CHAVE_BACKUP = "ultimo_backup"
         private const val CHAVE_TEMA = "modo_tema"
         private const val CHAVE_PRIMEIRO_USO = "primeiro_uso_concluido"
 

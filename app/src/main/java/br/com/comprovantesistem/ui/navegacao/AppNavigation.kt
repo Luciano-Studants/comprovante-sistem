@@ -77,6 +77,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onComprar = { nav.navigate("compras/form") },
                 onAvisos = { nav.navigate("alertas") },
                 onRelatorios = { nav.navigate("relatorios") },
+                onBackup = { nav.navigate("backup") },
             )
         }
         composable("dinheiro") {
@@ -94,6 +95,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onLoja = { nav.navigate("loja") },
                 onFormas = { nav.navigate("formas") },
                 onPersonalizar = { nav.navigate("personalizar-comprovante") },
+                onBackup = { nav.navigate("backup") },
                 onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
@@ -188,6 +190,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         composable("gastos/form") { GastoFormScreen(onVoltar = { nav.popBackStack() }) }
         composable("atualizacao") { AtualizacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("personalizar-comprovante") { PersonalizarComprovanteScreen(onVoltar = { nav.popBackStack() }) }
+        composable("backup") { br.com.comprovantesistem.ui.backup.BackupScreen(onVoltar = { nav.popBackStack() }) }
         composable("loja") { LojaPerfilScreen(onVoltar = { nav.popBackStack() }) }
     }
     }

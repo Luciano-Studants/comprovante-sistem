@@ -54,7 +54,14 @@ import kotlinx.coroutines.launch
 class HomeViewModel @Inject constructor(
     hoje: HojeRepository,
     private val alertasRepo: AlertasRepository,
+    private val backup: br.com.comprovantesistem.data.backup.BackupRepository,
+    prefs: br.com.comprovantesistem.data.PreferenciasApp,
 ) : ViewModel() {
+    private val temDados = MutableStateFlow(false)
+    val lembrarBackup: StateFlow<Boolean> = kotlinx.coroutines.flow.combine(prefs.ultimoBackup, temDados) { ultimo, dados ->
+        br.com.comprovantesistem.domain.backup.RegrasBackup.precisaLembrar(ultimo, br.com.comprovantesistem.domain.Datas.hoje(), dados)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     val resumo: StateFlow<ResumoHoje> = hoje.resumo()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ResumoHoje())
 
@@ -63,6 +70,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { _avisos.value = alertasRepo.avaliar() }
+        viewModelScope.launch { temDados.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { backup.temDados() } }
     }
 }
 
@@ -83,10 +91,12 @@ fun HomeScreen(
     onComprar: () -> Unit,
     onAvisos: () -> Unit,
     onRelatorios: () -> Unit,
+    onBackup: () -> Unit = {},
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val r by vm.resumo.collectAsStateWithLifecycle()
     val avisos by vm.avisos.collectAsStateWithLifecycle()
+    val lembrarBackup by vm.lembrarBackup.collectAsStateWithLifecycle()
     Tela(
         titulo = "${saudacao()}! O que você quer fazer?",
         ajuda = "Os quatro botões grandes levam às tarefas do dia a dia. Abaixo você vê o que vence hoje e os avisos do app. Use a barra de baixo para ir às outras áreas.",
@@ -102,6 +112,14 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Atalho("PAGAR UMA CONTA", Icones.Recibo, onPagarConta, Modifier.weight(1f))
                 Atalho("COMPRAR MERCADORIA", Icones.Caixa, onComprar, Modifier.weight(1f))
+            }
+            if (lembrarBackup) {
+                Card(modifier = Modifier.fillMaxWidth().clickable { onBackup() }) {
+                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Faça um backup dos seus dados", style = MaterialTheme.typography.titleMedium, color = Cores.Ambar)
+                        Text("Seus dados ficam só neste celular. Toque aqui para guardar uma cópia segura.", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
