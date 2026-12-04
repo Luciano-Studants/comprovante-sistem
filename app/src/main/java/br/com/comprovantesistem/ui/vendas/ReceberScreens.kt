@@ -52,6 +52,7 @@ fun ReceberQuemScreen(
     val vendas by vm.vendas.collectAsStateWithLifecycle()
     val situacoes by vm.situacoes.collectAsStateWithLifecycle()
     var busca by remember { mutableStateOf("") }
+    var lembrando by remember { mutableStateOf<String?>(null) }
     val abertas = vendas.filter { (it.status == Status.ATIVA || it.status == Status.CONCLUIDA) && it.saldoCent > 0 }
         .filter { busca.isBlank() || it.clienteNome.contains(busca.trim(), ignoreCase = true) }
         .sortedByDescending { situacoes[it.id] == SituacaoVenda.ATRASADA }
@@ -74,7 +75,8 @@ fun ReceberQuemScreen(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(abertas, key = { it.id }) { v ->
                         Card(modifier = Modifier.fillMaxWidth().clickable { onEscolher(v.id) }) {
-                            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(v.clienteNome, style = MaterialTheme.typography.titleSmall)
                                     Text("Venda ${v.numero} · ${Datas.isoParaTela(v.dataVenda)}", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
@@ -86,12 +88,15 @@ fun ReceberQuemScreen(
                                     Text(Dinheiro.formatar(v.saldoCent), style = MaterialTheme.typography.titleSmall)
                                 }
                             }
+                            androidx.compose.material3.TextButton(onClick = { lembrando = v.id }) { Text("Lembrar cliente pelo WhatsApp") }
+                            }
                         }
                     }
                 }
             }
         }
     }
+    lembrando?.let { DialogoLembreteCobranca(it) { lembrando = null } }
 }
 
 /** Receber, passo 2: quanto pagou, como pagou, data e conferência do que ainda falta. */

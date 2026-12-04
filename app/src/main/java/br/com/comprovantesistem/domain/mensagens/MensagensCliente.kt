@@ -78,4 +78,43 @@ object MensagensCliente {
             }
         }
     }
+
+    /** Faixa de atraso que decide o tom da cobrança. */
+    enum class TomCobranca { EM_DIA, A_VENCER, ATRASO_LEVE, ATRASO_LONGO, QUITADA }
+
+    fun tomDaCobranca(c: ContextoMensagem): TomCobranca = when {
+        c.saldoCent <= 0 -> TomCobranca.QUITADA
+        c.parcelasAtrasadas <= 0 -> if (c.proximoVencimento == null) TomCobranca.EM_DIA else TomCobranca.A_VENCER
+        c.maiorAtrasoDias <= 7 -> TomCobranca.ATRASO_LEVE
+        else -> TomCobranca.ATRASO_LONGO
+    }
+
+    /**
+     * Cobrança gentil: o tom muda com o atraso. Parcela a vencer vira um lembrete leve; atraso curto parte do
+     * princípio de que foi esquecimento; atraso longo pede uma data, sempre com educação.
+     */
+    fun cobrancaGentil(c: ContextoMensagem): String {
+        val nome = c.clienteNome.trim().substringBefore(' ').ifEmpty { "tudo bem" }
+        val abertura = "Oi, $nome! Tudo bem?"
+        val saldo = Dinheiro.formatar(maxOf(c.saldoCent, 0))
+        val vencido = Dinheiro.formatar(c.vencidoCent)
+        return when (tomDaCobranca(c)) {
+            TomCobranca.QUITADA -> "$abertura Passando para agradecer: sua compra na ${c.lojaNome} está toda paga. Obrigada pela confiança!"
+            TomCobranca.EM_DIA, TomCobranca.A_VENCER -> {
+                val quando = c.proximoVencimento?.let { " com vencimento em ${Datas.formatar(it)}" }.orEmpty()
+                "$abertura Só um lembrete carinhoso da ${c.lojaNome}: há $saldo em aberto da sua compra$quando. " +
+                    "Qualquer coisa, é só me chamar. Obrigada!"
+            }
+            TomCobranca.ATRASO_LEVE -> {
+                val dias = if (c.maiorAtrasoDias <= 1) "ontem" else "há ${c.maiorAtrasoDias} dias"
+                "$abertura Acho que passou batido: a parcela da sua compra na ${c.lojaNome} venceu $dias ($vencido). " +
+                    "Você consegue acertar hoje ou amanhã? Se já pagou, desconsidere e me avise, por favor. Obrigada!"
+            }
+            TomCobranca.ATRASO_LONGO -> {
+                "$abertura Estou entrando em contato sobre a sua compra na ${c.lojaNome}: " +
+                    "há $vencido vencido há ${c.maiorAtrasoDias} dias (saldo total: $saldo). " +
+                    "Podemos combinar uma data para você regularizar? Se estiver difícil neste momento, me conte que a gente encontra uma forma. Obrigada!"
+            }
+        }
+    }
 }
