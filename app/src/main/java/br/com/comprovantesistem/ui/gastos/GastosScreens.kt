@@ -222,10 +222,10 @@ fun GastoFormScreen(
     val f = e.form
     val paga = f.situacao == SituacaoLancamento.PAGA
 
+    val editando = e.editando
     var maisDetalhes by remember { mutableStateOf(editando) }
     LaunchedEffect(editando) { if (editando) maisDetalhes = true }
     val repete = (f.repeticoes.toIntOrNull() ?: 1) > 1
-    val editando = e.editando
     Tela(
         if (editando) "Editar conta" else "Pagar uma conta",
         onVoltar,
