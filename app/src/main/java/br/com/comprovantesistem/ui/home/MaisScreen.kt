@@ -47,7 +47,7 @@ fun MaisScreen(
                     LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone, endereço e rodapé", onLoja)
                     LinhaMenu(Icones.Recibo, "Personalizar comprovante", "Logo e cor de fundo do comprovante", onPersonalizar)
                     LinhaMenu(Icones.Dinheiro, "Formas de pagamento", "Dinheiro, Pix, cartão e outras", onFormas)
-                    LinhaMenu(Icones.Caderno, "Aparência", "Tema: " + br.com.comprovantesistem.data.PreferenciasApp.ROTULOS_TEMA[modoTema]) { dialogo = "tema" }
+                    LinhaMenu(Icones.Caderno, "Modo escuro", "Tema: " + br.com.comprovantesistem.data.PreferenciasApp.ROTULOS_TEMA[modoTema]) { dialogo = "tema" }
                     LinhaMenu(Icones.Busca, "Tamanho da letra", br.com.comprovantesistem.data.PreferenciasApp.ROTULOS[tamanho]) { dialogo = "letra" }
                     LinhaMenu(Icones.Caminhao, "Atualizar o app", "Buscar a versão mais nova", onAtualizacao)
                     LinhaMenu(Icones.Ajuda, "Ajuda", "Como usar a Caderneta") { dialogo = "ajuda" }
@@ -60,7 +60,7 @@ fun MaisScreen(
     dialogo?.let { qual ->
         AlertDialog(
             onDismissRequest = { dialogo = null },
-            title = { Text(when (qual) { "ajuda" -> "Ajuda"; "letra" -> "Tamanho da letra"; "tema" -> "Aparência"; else -> "Sobre" }) },
+            title = { Text(when (qual) { "ajuda" -> "Ajuda"; "letra" -> "Tamanho da letra"; "tema" -> "Modo escuro"; else -> "Sobre" }) },
             text = {
                 if (qual == "tema") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
