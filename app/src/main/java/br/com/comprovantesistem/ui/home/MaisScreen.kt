@@ -33,6 +33,7 @@ fun MaisScreen(
     prefs: br.com.comprovantesistem.ui.preferencias.PreferenciasViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
 ) {
     val tamanho by prefs.tamanhoLetra.collectAsStateWithLifecycle()
+    val modoTema by prefs.modoTema.collectAsStateWithLifecycle()
     var dialogo by remember { mutableStateOf<String?>(null) }
     Tela(titulo = "Mais") { padding ->
         Column(
@@ -46,6 +47,7 @@ fun MaisScreen(
                     LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone, endereço e rodapé", onLoja)
                     LinhaMenu(Icones.Recibo, "Personalizar comprovante", "Logo e cor de fundo do comprovante", onPersonalizar)
                     LinhaMenu(Icones.Dinheiro, "Formas de pagamento", "Dinheiro, Pix, cartão e outras", onFormas)
+                    LinhaMenu(Icones.Caderno, "Aparência", "Tema: " + br.com.comprovantesistem.data.PreferenciasApp.ROTULOS_TEMA[modoTema]) { dialogo = "tema" }
                     LinhaMenu(Icones.Busca, "Tamanho da letra", br.com.comprovantesistem.data.PreferenciasApp.ROTULOS[tamanho]) { dialogo = "letra" }
                     LinhaMenu(Icones.Caminhao, "Atualizar o app", "Buscar a versão mais nova", onAtualizacao)
                     LinhaMenu(Icones.Ajuda, "Ajuda", "Como usar a Caderneta") { dialogo = "ajuda" }
@@ -58,9 +60,16 @@ fun MaisScreen(
     dialogo?.let { qual ->
         AlertDialog(
             onDismissRequest = { dialogo = null },
-            title = { Text(when (qual) { "ajuda" -> "Ajuda"; "letra" -> "Tamanho da letra"; else -> "Sobre" }) },
+            title = { Text(when (qual) { "ajuda" -> "Ajuda"; "letra" -> "Tamanho da letra"; "tema" -> "Aparência"; else -> "Sobre" }) },
             text = {
-                if (qual == "letra") {
+                if (qual == "tema") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        br.com.comprovantesistem.data.PreferenciasApp.ROTULOS_TEMA.forEachIndexed { i, rotulo ->
+                            br.com.comprovantesistem.ui.componentes.ChipFiltro(rotulo, modoTema == i) { prefs.definirModoTema(i) }
+                        }
+                        Text("O modo escuro deixa a tela mais confortável à noite e gasta menos bateria.")
+                    }
+                } else if (qual == "letra") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         br.com.comprovantesistem.data.PreferenciasApp.ROTULOS.forEachIndexed { i, rotulo ->
                             br.com.comprovantesistem.ui.componentes.ChipFiltro(rotulo, tamanho == i) { prefs.definirTamanhoLetra(i) }

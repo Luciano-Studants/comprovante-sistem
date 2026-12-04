@@ -38,7 +38,7 @@ fun BarraInferior(rotaAtual: String?, aoEscolher: (Aba) -> Unit) {
     Row(
         modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)
             .shadow(10.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x1F2F5BEA), spotColor = Color(0x1F2F5BEA))
-            .clip(RoundedCornerShape(28.dp)).background(Color.White).padding(6.dp)
+            .clip(RoundedCornerShape(28.dp)).background(Cores.Superficie).padding(6.dp)
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

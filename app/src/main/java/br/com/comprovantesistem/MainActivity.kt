@@ -24,7 +24,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val tamanho by preferencias.tamanhoLetra.collectAsStateWithLifecycle()
             val primeiroUso by preferencias.primeiroUsoConcluido.collectAsStateWithLifecycle()
-            CadernetaTema(escalaFonte = br.com.comprovantesistem.data.PreferenciasApp.escala(tamanho)) {
+            val modoTema by preferencias.modoTema.collectAsStateWithLifecycle()
+            val escuro = when (modoTema) {
+                1 -> false
+                2 -> true
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            CadernetaTema(escalaFonte = br.com.comprovantesistem.data.PreferenciasApp.escala(tamanho), escuro = escuro) {
                 if (!primeiroUso) {
                     br.com.comprovantesistem.ui.primeirouso.PrimeiroUsoScreen(onConcluir = preferencias::concluirPrimeiroUso)
                     return@CadernetaTema

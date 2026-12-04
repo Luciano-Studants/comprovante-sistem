@@ -20,6 +20,16 @@ class PreferenciasApp @Inject constructor(@ApplicationContext contexto: Context)
     private val _primeiroUsoConcluido = MutableStateFlow(prefs.getBoolean(CHAVE_PRIMEIRO_USO, false))
     val primeiroUsoConcluido: StateFlow<Boolean> = _primeiroUsoConcluido.asStateFlow()
 
+    private val _modoTema = MutableStateFlow(prefs.getInt(CHAVE_TEMA, 0).coerceIn(0, 2))
+    /** 0 = igual ao celular, 1 = claro, 2 = escuro. */
+    val modoTema: StateFlow<Int> = _modoTema.asStateFlow()
+
+    fun definirModoTema(modo: Int) {
+        val m = modo.coerceIn(0, 2)
+        prefs.edit().putInt(CHAVE_TEMA, m).apply()
+        _modoTema.value = m
+    }
+
     fun definirTamanhoLetra(nivel: Int) {
         val n = nivel.coerceIn(0, 2)
         prefs.edit().putInt(CHAVE_LETRA, n).apply()
@@ -33,7 +43,10 @@ class PreferenciasApp @Inject constructor(@ApplicationContext contexto: Context)
 
     companion object {
         private const val CHAVE_LETRA = "tamanho_letra"
+        private const val CHAVE_TEMA = "modo_tema"
         private const val CHAVE_PRIMEIRO_USO = "primeiro_uso_concluido"
+
+        val ROTULOS_TEMA = listOf("Igual ao celular", "Claro", "Escuro")
 
         val ROTULOS = listOf("Normal", "Grande", "Muito grande")
 

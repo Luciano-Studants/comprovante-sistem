@@ -4,7 +4,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -20,25 +29,37 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.comprovantesistem.R
 
-/** Paleta da Caderneta (docs: Identidade e Experiência do Usuário). */
+/**
+ * Paleta da Caderneta (docs: Identidade e Experiência do Usuário). Cada cor tem versão clara e escura;
+ * [escuro] é um estado do Compose, então as telas se redesenham sozinhas quando o modo muda.
+ */
 object Cores {
-    val Fundo = Color(0xFFF3F5F9)
-    val Superficie = Color(0xFFFFFFFF)
-    val Contorno = Color(0xFFD5DDF0)
-    val ContornoSuave = Color(0xFFE6EAF2)
-    val Azul = Color(0xFF2F5BEA)
-    val AzulClaro = Color(0xFF4C74F5)
-    val AzulFundo = Color(0xFFE8EEFF)
-    val Verde = Color(0xFF17835A)
-    val VerdeFundo = Color(0xFFE3F6EC)
-    val Vermelho = Color(0xFFC93B3B)
-    val VermelhoFundo = Color(0xFFFDECEC)
-    val Ambar = Color(0xFF7A5600)
-    val AmbarFundo = Color(0xFFFFF6DD)
-    val AmbarBorda = Color(0xFFF2D48A)
-    val Texto = Color(0xFF1E2433)
-    val TextoSecundario = Color(0xFF5B6578)
-    val CampoFundo = Color(0xFFE8ECF5)
+    var escuro by mutableStateOf(false)
+        internal set
+
+    private fun cor(claro: Long, escura: Long) = Color(if (escuro) escura else claro)
+
+    val Fundo get() = cor(0xFFF3F5F9, 0xFF0F131C)
+    val Superficie get() = cor(0xFFFFFFFF, 0xFF1A2030)
+    val Contorno get() = cor(0xFFD5DDF0, 0xFF343D58)
+    val ContornoSuave get() = cor(0xFFE6EAF2, 0xFF283048)
+    val Azul get() = cor(0xFF2F5BEA, 0xFF8FA9FF)
+    val AzulClaro get() = cor(0xFF4C74F5, 0xFFA9BDFF)
+    val AzulFundo get() = cor(0xFFE8EEFF, 0xFF1F2B57)
+    val Verde get() = cor(0xFF17835A, 0xFF4CC38A)
+    val VerdeFundo get() = cor(0xFFE3F6EC, 0xFF14301F)
+    val Vermelho get() = cor(0xFFC93B3B, 0xFFFF8F8F)
+    val VermelhoFundo get() = cor(0xFFFDECEC, 0xFF3A1B1E)
+    val Ambar get() = cor(0xFF7A5600, 0xFFF2C14E)
+    val AmbarFundo get() = cor(0xFFFFF6DD, 0xFF352A0F)
+    val AmbarBorda get() = cor(0xFFF2D48A, 0xFF6B5416)
+    val Texto get() = cor(0xFF1E2433, 0xFFE8ECF5)
+    val TextoSecundario get() = cor(0xFF5B6578, 0xFFA3ADC2)
+    val CampoFundo get() = cor(0xFFE8ECF5, 0xFF232A3D)
+
+    /** Botões e destaques com texto branco por cima: iguais nos dois modos. */
+    val BotaoDe = Color(0xFF4C74F5)
+    val BotaoPara = Color(0xFF2F5BEA)
 }
 
 @OptIn(ExperimentalTextApi::class)
@@ -77,17 +98,17 @@ private val Formas = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
-private val Esquema = lightColorScheme(
+private fun esquema(escuro: Boolean) = (if (escuro) darkColorScheme() else lightColorScheme()).copy(
     primary = Cores.Azul,
-    onPrimary = Color.White,
+    onPrimary = if (escuro) Color(0xFF0F1A3F) else Color.White,
     primaryContainer = Cores.AzulFundo,
-    onPrimaryContainer = Color(0xFF1B3FB8),
+    onPrimaryContainer = if (escuro) Color(0xFFC9D6FF) else Color(0xFF1B3FB8),
     secondary = Cores.TextoSecundario,
-    onSecondary = Color.White,
+    onSecondary = if (escuro) Color(0xFF0F131C) else Color.White,
     secondaryContainer = Cores.AzulFundo,
     onSecondaryContainer = Cores.Azul,
     tertiary = Cores.Verde,
-    onTertiary = Color.White,
+    onTertiary = if (escuro) Color(0xFF0B2316) else Color.White,
     tertiaryContainer = Cores.VerdeFundo,
     onTertiaryContainer = Cores.Verde,
     background = Cores.Fundo,
@@ -100,15 +121,28 @@ private val Esquema = lightColorScheme(
     outline = Cores.Contorno,
     outlineVariant = Cores.ContornoSuave,
     error = Cores.Vermelho,
-    onError = Color.White,
+    onError = if (escuro) Color(0xFF3A0B0B) else Color.White,
     errorContainer = Cores.VermelhoFundo,
-    onErrorContainer = Color(0xFF8A1F1F),
+    onErrorContainer = if (escuro) Color(0xFFFFC9C9) else Color(0xFF8A1F1F),
 )
 
 @Composable
-fun CadernetaTema(escalaFonte: Float = 1f, conteudo: @Composable () -> Unit) {
+fun CadernetaTema(escalaFonte: Float = 1f, escuro: Boolean = false, conteudo: @Composable () -> Unit) {
+    // O modo é gravado antes de desenhar qualquer tela, para todas lerem a paleta certa.
+    Cores.escuro = escuro
+    val janela = (LocalView.current.context as? Activity)?.window
+    val vista = LocalView.current
+    if (!vista.isInEditMode && janela != null) {
+        SideEffect {
+            val controle = WindowCompat.getInsetsController(janela, vista)
+            controle.isAppearanceLightStatusBars = !escuro
+            controle.isAppearanceLightNavigationBars = !escuro
+            janela.statusBarColor = Cores.Fundo.toArgb()
+            janela.navigationBarColor = Cores.Fundo.toArgb()
+        }
+    }
     val d = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * escalaFonte)) {
-        MaterialTheme(colorScheme = Esquema, typography = Tipografia, shapes = Formas, content = conteudo)
+        MaterialTheme(colorScheme = esquema(escuro), typography = Tipografia, shapes = Formas, content = conteudo)
     }
 }

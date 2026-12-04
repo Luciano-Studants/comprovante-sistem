@@ -56,7 +56,7 @@ fun Button(
     content: @Composable RowScope.() -> Unit,
 ) {
     val fundo = if (enabled) {
-        Modifier.background(Brush.linearGradient(listOf(Cores.AzulClaro, Cores.Azul)), FormaBotao)
+        Modifier.background(Brush.linearGradient(listOf(Cores.BotaoDe, Cores.BotaoPara)), FormaBotao)
     } else {
         Modifier.background(Cores.CampoFundo, FormaBotao)
     }
@@ -90,7 +90,7 @@ fun OutlinedButton(
         modifier = modifier.heightIn(min = 56.dp),
         enabled = enabled,
         shape = FormaBotao,
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Cores.Azul),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Cores.Superficie, contentColor = Cores.Azul),
         border = BorderStroke(1.dp, Cores.Contorno),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
         content = content,
@@ -106,7 +106,7 @@ fun Card(
     androidx.compose.material3.Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = Cores.Superficie),
         border = BorderStroke(1.dp, Cores.ContornoSuave),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         content = content,
@@ -137,7 +137,7 @@ fun Etiqueta(texto: String, tipo: TipoEtiqueta, modifier: Modifier = Modifier) {
 fun LogoCaderneta(tamanho: Int = 36) {
     Box(
         modifier = Modifier.size(tamanho.dp).clip(RoundedCornerShape((tamanho / 3).dp))
-            .background(Brush.linearGradient(listOf(Cores.AzulClaro, Cores.Azul))),
+            .background(Brush.linearGradient(listOf(Cores.BotaoDe, Cores.BotaoPara))),
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icones.Caderno, contentDescription = null, tint = Color.White, modifier = Modifier.size((tamanho * 0.58f).dp))
@@ -250,8 +250,10 @@ fun CampoTexto(
         singleLine = linhas == 1,
         shape = MaterialTheme.shapes.small,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
+            focusedContainerColor = Cores.Superficie,
+            unfocusedContainerColor = Cores.Superficie,
+            focusedTextColor = Cores.Texto,
+            unfocusedTextColor = Cores.Texto,
             focusedBorderColor = Cores.Azul,
             unfocusedBorderColor = Cores.Contorno,
         ),
@@ -276,7 +278,7 @@ fun Segmentado(
             Box(
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (ativo) Color.White else Color.Transparent)
+                    .background(if (ativo) Cores.Superficie else Color.Transparent)
                     .clickable { aoSelecionar(i) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -299,7 +301,7 @@ fun ChipFiltro(texto: String, ativo: Boolean, aoClicar: () -> Unit) {
         color = if (ativo) Color.White else Cores.TextoSecundario,
         modifier = Modifier.heightIn(min = 40.dp)
             .clip(RoundedCornerShape(50))
-            .background(if (ativo) Cores.Azul else Color.White)
+            .background(if (ativo) Cores.BotaoPara else Cores.Superficie)
             .clickable { aoClicar() }
             .padding(horizontal = 16.dp, vertical = 9.dp),
     )
