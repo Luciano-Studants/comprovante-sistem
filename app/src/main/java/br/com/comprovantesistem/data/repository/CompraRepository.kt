@@ -62,6 +62,7 @@ class CompraRepository @Inject constructor(
     private val fornecedorDao: FornecedorDao,
     private val gastos: GastosRepository,
     private val dispositivo: DispositivoInfo,
+    private val estoque: EstoqueRepository,
 ) {
     fun listar(): Flow<List<CompraEntity>> = compraDao.listar()
     fun historico(produtoId: String) = compraDao.historicoAtivo(produtoId)
@@ -135,6 +136,7 @@ class CompraRepository @Inject constructor(
             },
         )
         c.itens.map { it.produtoId }.distinct().forEach { atualizarCustoReferencia(it) }
+        estoque.entradaCompra(compraId)
 
         val variacoes = itens.indices.mapNotNull { i ->
             val anterior = anteriores[i] ?: return@mapNotNull null
@@ -153,6 +155,7 @@ class CompraRepository @Inject constructor(
             gastos.cancelar(lid)
         }
         compraDao.atualizar(compra.copy(situacao = SituacaoCompra.CANCELADA))
+        estoque.saidaCompra(compraId)
         compraDao.itens(compraId).map { it.produtoId }.distinct().forEach { atualizarCustoReferencia(it) }
         null
     }

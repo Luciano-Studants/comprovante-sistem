@@ -35,7 +35,7 @@ class CompraRepositoryTest {
             .allowMainThreadQueries().addCallback(FormasPadraoCallback()).build()
         val disp = DispositivoInfo(ctx)
         gastos = GastosRepository(db, db.categoriaGastoDao(), db.fornecedorDao(), db.lancamentoDao(), db.formaPagamentoDao(), disp)
-        repo = CompraRepository(db, db.compraDao(), db.produtoDao(), db.fornecedorDao(), gastos, disp)
+        repo = CompraRepository(db, db.compraDao(), db.produtoDao(), db.fornecedorDao(), gastos, disp, EstoqueRepository(db.produtoDao(), db.movimentoEstoqueDao(), db.itemVendaDao(), db.compraDao(), disp))
     }
 
     @After

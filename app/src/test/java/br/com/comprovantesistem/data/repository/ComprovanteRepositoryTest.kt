@@ -37,12 +37,13 @@ class ComprovanteRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase::class.java)
             .allowMainThreadQueries().addCallback(FormasPadraoCallback()).build()
         val disp = DispositivoInfo(ctx)
+        val estoque = EstoqueRepository(db.produtoDao(), db.movimentoEstoqueDao(), db.itemVendaDao(), db.compraDao(), disp)
         vendas = VendaRepository(
             db, db.vendaDao(), db.itemVendaDao(), db.vencimentoDao(), db.recebimentoDao(),
-            db.estornoAjusteDao(), db.clienteDao(), disp,
+            db.estornoAjusteDao(), db.clienteDao(), disp, estoque,
         )
         ops = OperacaoFinanceiraRepository(
-            db, db.vendaDao(), db.recebimentoDao(), db.estornoAjusteDao(), db.formaPagamentoDao(), disp,
+            db, db.vendaDao(), db.recebimentoDao(), db.estornoAjusteDao(), db.formaPagamentoDao(), disp, estoque,
         )
         comprovantes = ComprovanteRepository(db, db.comprovanteDao(), vendas, db.lojaPerfilDao(), db.formaPagamentoDao())
         historico = ClienteHistoricoRepository(db.clienteDao(), db.vendaDao(), db.vencimentoDao(), db.itemVendaDao())

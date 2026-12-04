@@ -14,6 +14,7 @@ import br.com.comprovantesistem.data.local.entity.CustoProdutoHistoricoEntity
 import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
 import br.com.comprovantesistem.data.local.entity.FornecedorEntity
+import br.com.comprovantesistem.data.local.entity.MovimentoEstoqueEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LancamentoEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
@@ -87,6 +88,21 @@ interface ProdutoDao {
             "ORDER BY nome COLLATE NOCASE",
     )
     fun buscar(termo: String): Flow<List<ProdutoEntity>>
+
+    @Query("SELECT * FROM produto WHERE ativo = 1 AND controla_estoque = 1 ORDER BY nome COLLATE NOCASE")
+    suspend fun comEstoqueControlado(): List<ProdutoEntity>
+}
+
+@Dao
+interface MovimentoEstoqueDao {
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun inserir(movimento: MovimentoEstoqueEntity)
+
+    @Query("SELECT * FROM movimento_estoque WHERE produto_id = :produtoId ORDER BY criado_em DESC, rowid DESC")
+    fun doProduto(produtoId: String): Flow<List<MovimentoEstoqueEntity>>
+
+    @Query("SELECT * FROM movimento_estoque WHERE produto_id = :produtoId ORDER BY criado_em DESC, rowid DESC")
+    suspend fun doProdutoUmaVez(produtoId: String): List<MovimentoEstoqueEntity>
 }
 
 @Dao

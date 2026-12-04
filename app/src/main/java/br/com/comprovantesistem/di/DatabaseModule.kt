@@ -9,6 +9,7 @@ import br.com.comprovantesistem.data.local.dao.CategoriaGastoDao
 import br.com.comprovantesistem.data.local.dao.ClienteDao
 import br.com.comprovantesistem.data.local.dao.CompraDao
 import br.com.comprovantesistem.data.local.dao.FornecedorDao
+import br.com.comprovantesistem.data.local.dao.MovimentoEstoqueDao
 import br.com.comprovantesistem.data.local.dao.LancamentoDao
 import br.com.comprovantesistem.data.local.dao.ComprovanteDao
 import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
@@ -44,6 +45,7 @@ object DatabaseModule {
     @Provides fun lojaPerfilDao(db: AppDatabase): LojaPerfilDao = db.lojaPerfilDao()
     @Provides fun clienteDao(db: AppDatabase): ClienteDao = db.clienteDao()
     @Provides fun produtoDao(db: AppDatabase): ProdutoDao = db.produtoDao()
+    @Provides fun movimentoEstoqueDao(db: AppDatabase): MovimentoEstoqueDao = db.movimentoEstoqueDao()
     @Provides fun formaPagamentoDao(db: AppDatabase): FormaPagamentoDao = db.formaPagamentoDao()
     @Provides fun vendaDao(db: AppDatabase): VendaDao = db.vendaDao()
     @Provides fun itemVendaDao(db: AppDatabase): ItemVendaDao = db.itemVendaDao()

@@ -24,7 +24,7 @@ jobs:
         run: ./gradlew testDebugUnitTest assembleDebug || (echo "Repetindo após falha (possível erro de rede)" && sleep 20 && ./gradlew testDebugUnitTest assembleDebug)
       - name: Mostrar schemas gerados (para versionar)
         if: always()
-        run: for f in app/schemas/*/*.json; do echo "=== $f"; done; cat app/schemas/*/5.json 2>/dev/null || true
+        run: for f in app/schemas/*/*.json; do echo "=== $f"; done; cat app/schemas/*/6.json 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

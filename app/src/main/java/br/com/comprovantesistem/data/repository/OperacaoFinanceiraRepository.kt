@@ -40,6 +40,7 @@ class OperacaoFinanceiraRepository @Inject constructor(
     private val estornoDao: EstornoAjusteDao,
     private val formaDao: FormaPagamentoDao,
     private val dispositivo: DispositivoInfo,
+    private val estoque: EstoqueRepository,
 ) {
     private fun invalido(msg: String) = ResultadoOperacao.Invalido(msg)
 
@@ -156,6 +157,7 @@ class OperacaoFinanceiraRepository @Inject constructor(
                 novo(vendaId, TipoEstorno.CANCELAMENTO_VENDA, null, venda.totalCent, motivo, data, null),
             )
             vendaDao.atualizarStatus(vendaId, Status.CANCELADA, Instant.now().toString())
+            estoque.devolverVenda(vendaId)
             ResultadoOperacao.Sucesso
         }
 

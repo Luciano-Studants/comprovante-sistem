@@ -94,6 +94,7 @@ class VendaRepository @Inject constructor(
     private val estornoDao: EstornoAjusteDao,
     private val clienteDao: ClienteDao,
     private val dispositivo: DispositivoInfo,
+    private val estoque: EstoqueRepository,
 ) {
     fun listagem(): Flow<List<VendaListagem>> = vendaDao.listagem()
 
@@ -242,6 +243,7 @@ class VendaRepository @Inject constructor(
                 },
             )
         }
+        if (finalizar) estoque.baixarVenda(vendaId)
         ResultadoVenda.Sucesso(vendaId)
     }
 

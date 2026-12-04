@@ -7,6 +7,7 @@ import br.com.comprovantesistem.data.local.dao.CategoriaGastoDao
 import br.com.comprovantesistem.data.local.dao.ClienteDao
 import br.com.comprovantesistem.data.local.dao.CompraDao
 import br.com.comprovantesistem.data.local.dao.FornecedorDao
+import br.com.comprovantesistem.data.local.dao.MovimentoEstoqueDao
 import br.com.comprovantesistem.data.local.dao.LancamentoDao
 import br.com.comprovantesistem.data.local.dao.ComprovanteDao
 import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
@@ -30,6 +31,7 @@ import br.com.comprovantesistem.data.local.entity.EstornoAjusteEntity
 import br.com.comprovantesistem.data.local.entity.FormaPagamentoEntity
 import br.com.comprovantesistem.data.local.entity.FornecedorEntity
 import br.com.comprovantesistem.data.local.entity.LancamentoEntity
+import br.com.comprovantesistem.data.local.entity.MovimentoEstoqueEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
 import br.com.comprovantesistem.data.local.entity.ParametrosPrecificacaoEntity
@@ -62,6 +64,7 @@ import java.util.UUID
         CompraItemEntity::class,
         CustoProdutoHistoricoEntity::class,
         ParametrosPrecificacaoEntity::class,
+        MovimentoEstoqueEntity::class,
     ],
     views = [SaldoVenda::class],
     version = AppDatabase.VERSAO,
@@ -71,6 +74,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lojaPerfilDao(): LojaPerfilDao
     abstract fun clienteDao(): ClienteDao
     abstract fun produtoDao(): ProdutoDao
+    abstract fun movimentoEstoqueDao(): MovimentoEstoqueDao
     abstract fun formaPagamentoDao(): FormaPagamentoDao
     abstract fun vendaDao(): VendaDao
     abstract fun itemVendaDao(): ItemVendaDao
@@ -90,7 +94,7 @@ abstract class AppDatabase : RoomDatabase() {
         const val NOME = "comprovante.db"
 
         /** Versão do esquema. Ao aumentar: adicione a Migration em Migracoes e o novo schemas/N.json (ver docs/RELEASE.md). */
-        const val VERSAO = 5
+        const val VERSAO = 6
     }
 }
 

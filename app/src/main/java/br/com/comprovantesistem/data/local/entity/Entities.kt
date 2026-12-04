@@ -64,7 +64,14 @@ data class ProdutoEntity(
     val cor: String? = null,
     @ColumnInfo(defaultValue = "'un'") val unidade: String = "un",
     @ColumnInfo(name = "fornecedor_id") val fornecedorId: String? = null,
+    /** Quando ligado, venda e compra atualizam o estoque deste produto. */
+    @ColumnInfo(name = "controla_estoque", defaultValue = "0") val controlaEstoque: Boolean = false,
+    @ColumnInfo(name = "estoque_milli", defaultValue = "0") val estoqueMilli: Long = 0,
+    @ColumnInfo(name = "estoque_minimo_milli", defaultValue = "0") val estoqueMinimoMilli: Long = 0,
 ) {
+    /** Estoque abaixo do mínimo (ou zerado/negativo) em produto que controla estoque. */
+    fun estoqueBaixo(): Boolean = controlaEstoque && estoqueMilli <= maxOf(estoqueMinimoMilli, 0L)
+
     /** Nome completo para listas e vendas: "Vestido floral · Tam. M · Rosa". */
     fun nomeCompleto(): String = listOfNotNull(nome, tamanho?.takeIf { it.isNotBlank() }?.let { "Tam. $it" }, cor?.takeIf { it.isNotBlank() }).joinToString(" · ")
 }

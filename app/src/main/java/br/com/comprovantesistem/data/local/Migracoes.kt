@@ -55,5 +55,16 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5)
+    /** 5 -> 6: estoque por produto (opcional) e histórico de movimentos. Só acrescenta. */
+    val DE_5_PARA_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `controla_estoque` INTEGER NOT NULL DEFAULT 0""")
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `estoque_milli` INTEGER NOT NULL DEFAULT 0""")
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `estoque_minimo_milli` INTEGER NOT NULL DEFAULT 0""")
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `movimento_estoque` (`id` TEXT NOT NULL, `produto_id` TEXT NOT NULL, `tipo` TEXT NOT NULL, `qtd_milli` INTEGER NOT NULL, `saldo_apos_milli` INTEGER NOT NULL, `motivo` TEXT, `venda_id` TEXT, `compra_id` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`))""")
+            db.execSQL("""CREATE INDEX IF NOT EXISTS `index_movimento_estoque_produto_id` ON `movimento_estoque` (`produto_id`)""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6)
 }
