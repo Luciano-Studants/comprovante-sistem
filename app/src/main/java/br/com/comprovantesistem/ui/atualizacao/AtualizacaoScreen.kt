@@ -26,7 +26,7 @@ fun AtualizacaoScreen(
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
-    Tela("Atualização do app", onVoltar) { padding ->
+    Tela("Atualizar o app", onVoltar, ajuda = "Busca uma versão mais nova da Caderneta. Seus dados continuam guardados depois de atualizar.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),

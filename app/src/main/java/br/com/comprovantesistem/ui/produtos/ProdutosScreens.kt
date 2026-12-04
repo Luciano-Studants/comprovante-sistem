@@ -41,7 +41,7 @@ fun ProdutoFormScreen(
     val e by vm.estado.collectAsStateWithLifecycle()
     LaunchedEffect(e.salvo) { if (e.salvo) onVoltar() }
 
-    Tela(if (e.id == null) "Novo produto" else "Editar produto", onVoltar) { padding ->
+    Tela(if (e.id == null) "Novo produto" else "Editar produto", onVoltar, ajuda = "Cadastre o nome e o preço de venda do produto. O custo aparece quando você registra uma compra.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -67,7 +67,7 @@ fun ProdutoFormScreen(
             Button(onClick = vm::salvar, modifier = Modifier.fillMaxWidth()) { Text("Salvar") }
             e.id?.let { pid ->
                 OutlinedButton(onClick = { onCustos(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Histórico de custos") }
-                OutlinedButton(onClick = { onPrecificar(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Precificar este produto") }
+                OutlinedButton(onClick = { onPrecificar(pid) }, modifier = Modifier.fillMaxWidth()) { Text("Descobrir o preço de venda") }
             }
         }
     }

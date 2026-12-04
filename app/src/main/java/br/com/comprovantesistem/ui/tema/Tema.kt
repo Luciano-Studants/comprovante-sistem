@@ -6,6 +6,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -103,6 +106,9 @@ private val Esquema = lightColorScheme(
 )
 
 @Composable
-fun CadernetaTema(conteudo: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Esquema, typography = Tipografia, shapes = Formas, content = conteudo)
+fun CadernetaTema(escalaFonte: Float = 1f, conteudo: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * escalaFonte)) {
+        MaterialTheme(colorScheme = Esquema, typography = Tipografia, shapes = Formas, content = conteudo)
+    }
 }

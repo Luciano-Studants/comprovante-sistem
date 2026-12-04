@@ -94,7 +94,7 @@ private fun Linha(rotulo: String, valor: String, detalhe: String = "") {
 fun RelatoriosScreen(onVoltar: () -> Unit, vm: RelatoriosViewModel = hiltViewModel()) {
     val e by vm.estado.collectAsStateWithLifecycle()
     val r = e.atual
-    Tela("Relatórios", onVoltar) { padding ->
+    Tela("Relatórios", onVoltar, ajuda = "Veja quanto você vendeu, quanto gastou e quanto sobrou na semana, no mês, no semestre ou no ano. Use as setas para trocar de período.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -133,7 +133,7 @@ fun RelatoriosScreen(onVoltar: () -> Unit, vm: RelatoriosViewModel = hiltViewMod
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Dinheiro e compromissos", style = MaterialTheme.typography.titleSmall)
-                    Linha("Recebido de clientes (líquido de estornos)", din(r.recebidoLiquidoCent), variacaoTexto(e.comparacao["recebido"]))
+                    Linha("Recebido de clientes (já descontados os recebimentos desfeitos)", din(r.recebidoLiquidoCent), variacaoTexto(e.comparacao["recebido"]))
                     Linha("Gastos já pagos", din(r.gastosPagosCent))
                     Linha("Gastos ainda em aberto", din(r.gastosEmAbertoCent))
                     Linha("Compras de mercadoria", din(r.comprasMercadoriaCent), "Já refletidas no custo quando a mercadoria é vendida.")

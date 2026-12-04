@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,7 +29,9 @@ fun MaisScreen(
     onFormas: () -> Unit,
     onAtualizacao: () -> Unit,
     onBloquear: (() -> Unit)? = null,
+    prefs: br.com.comprovantesistem.ui.preferencias.PreferenciasViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
 ) {
+    val tamanho by prefs.tamanhoLetra.collectAsStateWithLifecycle()
     var dialogo by remember { mutableStateOf<String?>(null) }
     Tela(titulo = "Mais") { padding ->
         Column(
@@ -41,6 +44,7 @@ fun MaisScreen(
                     LinhaMenu(Icones.Sino, "Avisos", "Recomendações para o seu negócio", onAvisos)
                     LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone e logotipo", onLoja)
                     LinhaMenu(Icones.Dinheiro, "Formas de pagamento", "Dinheiro, Pix, cartão e outras", onFormas)
+                    LinhaMenu(Icones.Busca, "Tamanho da letra", br.com.comprovantesistem.data.PreferenciasApp.ROTULOS[tamanho]) { dialogo = "letra" }
                     LinhaMenu(Icones.Caminhao, "Atualizar o app", "Buscar a versão mais nova", onAtualizacao)
                     LinhaMenu(Icones.Ajuda, "Ajuda", "Como usar a Caderneta") { dialogo = "ajuda" }
                     LinhaMenu(Icones.Caderno, "Sobre", "Caderneta") { dialogo = "sobre" }
@@ -52,9 +56,16 @@ fun MaisScreen(
     dialogo?.let { qual ->
         AlertDialog(
             onDismissRequest = { dialogo = null },
-            title = { Text(if (qual == "ajuda") "Ajuda" else "Sobre") },
+            title = { Text(when (qual) { "ajuda" -> "Ajuda"; "letra" -> "Tamanho da letra"; else -> "Sobre" }) },
             text = {
-                Text(
+                if (qual == "letra") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        br.com.comprovantesistem.data.PreferenciasApp.ROTULOS.forEachIndexed { i, rotulo ->
+                            br.com.comprovantesistem.ui.componentes.ChipFiltro(rotulo, tamanho == i) { prefs.definirTamanhoLetra(i) }
+                        }
+                        Text("Exemplo: Caderneta — suas vendas e contas em dia.")
+                    }
+                } else Text(
                     if (qual == "ajuda") {
                         "Use os botões grandes da tela Início: Vender, Receber, Pagar uma conta e Comprar mercadoria. " +
                             "Em cada tela, o botão \"?\" no alto explica o que fazer. Seus dados ficam guardados só neste celular."

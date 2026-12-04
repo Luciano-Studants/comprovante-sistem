@@ -85,7 +85,7 @@ fun PrecificacaoScreen(
     val termo by vm.termo.collectAsStateWithLifecycle()
     val a = e.analise
 
-    Tela("Precificação", onVoltar) { padding ->
+    Tela("Preço de venda", onVoltar, ajuda = "Descubra por quanto vender cada produto: o menor preço sem prejuízo, o preço em que você empata e o preço com lucro. Teste outros preços para ver o resultado.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -173,12 +173,12 @@ fun ParametrosPrecificacaoScreen(
 ) {
     val e by vm.estado.collectAsStateWithLifecycle()
     LaunchedEffect(e.salvo) { if (e.salvo) onVoltar() }
-    Tela("Parâmetros de precificação", onVoltar) { padding ->
+    Tela("Dados para o preço de venda", onVoltar, ajuda = "Informe impostos, taxas e custos que entram na conta do preço. Eles servem de ponto de partida para todos os produtos.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Valores usados como ponto de partida em toda simulação. Você pode ajustá-los por produto na tela de Precificação.")
+            Text("Valores usados como ponto de partida em toda simulação. Você pode ajustá-los por produto na tela Preço de venda.")
             CampoTexto(e.impostos, { v -> vm.alterar { it.copy(impostos = v) } }, "Impostos sobre a venda (%)", teclado = KeyboardType.Decimal)
             CampoTexto(e.comissao, { v -> vm.alterar { it.copy(comissao = v) } }, "Comissão (%)", teclado = KeyboardType.Decimal)
             CampoTexto(e.taxaPagamento, { v -> vm.alterar { it.copy(taxaPagamento = v) } }, "Taxa média de cartão/pagamento (%)", teclado = KeyboardType.Decimal)

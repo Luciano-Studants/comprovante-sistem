@@ -70,7 +70,7 @@ fun GastosScreen(
     var selecionado by remember { mutableStateOf<LinhaGasto?>(null) }
     var pagando by remember { mutableStateOf<LinhaGasto?>(null) }
 
-    Tela("Gastos", onVoltar) { padding ->
+    Tela("Contas e despesas", onVoltar, ajuda = "Todas as contas que você paga ou vai pagar. Toque em uma conta para marcar como paga ou desfazer.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),

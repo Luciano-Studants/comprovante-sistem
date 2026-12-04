@@ -58,7 +58,7 @@ fun ComprasScreen(
     val compras by vm.compras.collectAsStateWithLifecycle()
     val detalhe by vm.detalhe.collectAsStateWithLifecycle()
     val mensagem by vm.mensagem.collectAsStateWithLifecycle()
-    Tela("Compras de mercadoria", onVoltar) { padding ->
+    Tela("Compras", onVoltar, ajuda = "As mercadorias que você comprou e quanto custou cada compra. Toque em uma compra para ver o custo real de cada produto.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),

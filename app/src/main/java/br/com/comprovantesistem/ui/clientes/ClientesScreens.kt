@@ -41,7 +41,7 @@ fun ClienteFormScreen(
     val e by vm.estado.collectAsStateWithLifecycle()
     LaunchedEffect(e.salvo) { if (e.salvo) onVoltar() }
 
-    Tela(if (e.id == null) "Novo cliente" else "Editar cliente", onVoltar) { padding ->
+    Tela(if (e.id == null) "Novo cliente" else "Editar cliente", onVoltar, ajuda = "Anote o nome e o telefone com DDD do cliente. O telefone é usado para enviar o comprovante pelo WhatsApp.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),

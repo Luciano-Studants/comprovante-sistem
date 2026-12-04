@@ -17,10 +17,18 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val acesso: AcessoViewModel by viewModels()
 
+    @javax.inject.Inject lateinit var preferencias: br.com.comprovantesistem.data.PreferenciasApp
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            CadernetaTema {
+            val tamanho by preferencias.tamanhoLetra.collectAsStateWithLifecycle()
+            val primeiroUso by preferencias.primeiroUsoConcluido.collectAsStateWithLifecycle()
+            CadernetaTema(escalaFonte = br.com.comprovantesistem.data.PreferenciasApp.escala(tamanho)) {
+                if (!primeiroUso) {
+                    br.com.comprovantesistem.ui.primeirouso.PrimeiroUsoScreen(onConcluir = preferencias::concluirPrimeiroUso)
+                    return@CadernetaTema
+                }
                 if (!ConfiguracaoApp.LOGIN_LOCAL) {
                     AppNavigation()
                     return@CadernetaTema

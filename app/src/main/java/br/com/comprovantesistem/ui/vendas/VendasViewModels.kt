@@ -103,7 +103,7 @@ class VendaFormViewModel @Inject constructor(
             _tela.update { it.copy(carregando = true) }
             val c = repo.carregar(id)
             if (c == null || c.venda.status != Status.RASCUNHO) {
-                _tela.update { it.copy(carregando = false, erro = "Rascunho não encontrado ou já finalizado.") }
+                _tela.update { it.copy(carregando = false, erro = "Venda em andamento não encontrada ou já concluída.") }
                 return@launch
             }
             val venc = c.vencimentos
@@ -287,7 +287,7 @@ class VendaFormViewModel @Inject constructor(
                         _tela.update { it.copy(carregando = false, finalizadaId = r.id) }
                     } else {
                         _form.update { it.copy(id = r.id) }
-                        _tela.update { it.copy(carregando = false, mensagem = "Rascunho salvo.") }
+                        _tela.update { it.copy(carregando = false, mensagem = "Venda guardada.") }
                     }
                 }
                 is ResultadoVenda.Invalido -> _tela.update { it.copy(carregando = false, erro = r.mensagem) }
@@ -445,7 +445,7 @@ class VendaDetalheViewModel @Inject constructor(
 
     fun estornar(recebimentoId: String, valor: String, motivo: String, aoConcluir: (String?) -> Unit) {
         val cent = Dinheiro.paraCentavos(valor) ?: return aoConcluir("Valor inválido (ex.: 50,00).")
-        executar(aoConcluir, "Estorno registrado.") {
+        executar(aoConcluir, "Recebimento desfeito.") {
             operacoes.estornarRecebimento(recebimentoId, cent, motivo, Datas.hoje())
         }
     }

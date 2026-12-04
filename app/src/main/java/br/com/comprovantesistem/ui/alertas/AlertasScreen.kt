@@ -49,15 +49,15 @@ fun AlertasScreen(
     vm: AlertasViewModel = hiltViewModel(),
 ) {
     val lista by vm.alertas.collectAsStateWithLifecycle()
-    Tela("Alertas e recomendações", onVoltar) { padding ->
+    Tela("Avisos", onVoltar, ajuda = "O app olha seus números e avisa quando algo merece atenção, como custo que subiu ou preço baixo demais. Ele só sugere: nada muda sozinho.") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Os alertas só avisam e sugerem. Nada é alterado automaticamente.", style = MaterialTheme.typography.bodySmall)
+            Text("Os avisos só alertam e sugerem. Nada é alterado automaticamente.", style = MaterialTheme.typography.bodySmall)
             when {
                 lista == null -> Text("Verificando...")
-                lista!!.isEmpty() -> Text("Nenhum alerta no momento.")
+                lista!!.isEmpty() -> Text("Tudo certo! Nenhum aviso no momento.")
                 else -> lista!!.forEach { a ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -70,7 +70,7 @@ fun AlertasScreen(
                             Text(a.titulo, style = MaterialTheme.typography.titleSmall)
                             Text(a.motivo)
                             Text("Sugestão: ${a.sugestao}", style = MaterialTheme.typography.bodySmall)
-                            a.produtoId?.let { id -> OutlinedButton(onClick = { onPrecificar(id) }) { Text("Abrir na Precificação") } }
+                            a.produtoId?.let { id -> OutlinedButton(onClick = { onPrecificar(id) }) { Text("Ver preço de venda") } }
                         }
                     }
                 }
