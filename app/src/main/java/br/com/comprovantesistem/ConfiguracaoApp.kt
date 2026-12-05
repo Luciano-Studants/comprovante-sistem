@@ -1,9 +1,9 @@
 package br.com.comprovantesistem
 
 /**
- * Chaves de recursos. O login local está DESLIGADO durante os testes: todo o código dele
- * continua no projeto (ui/acesso, domain/seguranca) e volta a valer mudando [LOGIN_LOCAL] para true.
+ * Chaves de recursos. O login local está LIGADO (versão de uso). Para testes sem senha, mude para false; o código dele
+ * fica em ui/acesso e domain/seguranca.
  */
 object ConfiguracaoApp {
-    const val LOGIN_LOCAL = false
+    const val LOGIN_LOCAL = true
 }

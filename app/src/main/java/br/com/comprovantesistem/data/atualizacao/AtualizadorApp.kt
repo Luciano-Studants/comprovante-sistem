@@ -17,6 +17,9 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Resposta HTTP que não é de sucesso. */
+class ErroHttp(val codigo: Int) : java.io.IOException("HTTP $codigo")
+
 sealed interface ResultadoVerificacao {
     data class Disponivel(val info: InfoAtualizacao) : ResultadoVerificacao
     data object EmDia : ResultadoVerificacao
@@ -40,8 +43,18 @@ class AtualizadorApp @Inject constructor(@ApplicationContext private val context
             val texto = baixarTexto(Atualizacao.URL_ULTIMO_RELEASE, "application/vnd.github+json")
             val info = Atualizacao.escolher(Atualizacao.lerRelease(texto), versaoAtual())
             if (info != null) ResultadoVerificacao.Disponivel(info) else ResultadoVerificacao.EmDia
+        } catch (e: ErroHttp) {
+            ResultadoVerificacao.Falha(
+                when (e.codigo) {
+                    404 -> "Ainda não há nenhuma versão publicada para atualizar. Quando uma nova versão for publicada, ela aparece aqui."
+                    403, 429 -> "O GitHub limitou as consultas por alguns minutos. Tente de novo daqui a pouco."
+                    else -> "O servidor respondeu com erro (${e.codigo}). Tente de novo mais tarde."
+                },
+            )
+        } catch (e: java.io.IOException) {
+            ResultadoVerificacao.Falha("Sem conexão com a internet. Confira o Wi-Fi ou os dados móveis e tente novamente.")
         } catch (e: Exception) {
-            ResultadoVerificacao.Falha("Não foi possível verificar agora. Confira a conexão e tente novamente.")
+            ResultadoVerificacao.Falha("A versão publicada veio em um formato que o app não entendeu. Avise o suporte.")
         }
     }
 
@@ -99,7 +112,7 @@ class AtualizadorApp @Inject constructor(@ApplicationContext private val context
             readTimeout = 30_000
             setRequestProperty("Accept", aceita)
             setRequestProperty("User-Agent", "ComprovanteSistem")
-            if (responseCode !in 200..299) error("HTTP $responseCode")
+            if (responseCode !in 200..299) throw ErroHttp(responseCode)
         }
     }
 
