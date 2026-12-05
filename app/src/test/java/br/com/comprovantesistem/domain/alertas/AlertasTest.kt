@@ -75,4 +75,16 @@ class AlertasTest {
         assertEquals(l.sortedBy { it.gravidade }.map { it.codigo }, l.map { it.codigo })
         assertEquals(Gravidade.ALTA, l.first().gravidade)
     }
+
+    @Test fun estoqueZeradoEBaixoGeramAlertas() {
+        val base = dados(emptyList())
+        val d = base.copy(estoqueBaixo = listOf(
+            EstoqueBaixoAlerta("a", "Camisa P", 0, 2_000),
+            EstoqueBaixoAlerta("b", "Calça M", 1_000, 2_000),
+        ))
+        val r = RegrasAlertas.avaliar(d)
+        assertTrue(r.any { it.codigo == "ESTOQUE_ZERADO_a" && it.gravidade == Gravidade.ALTA })
+        assertTrue(r.any { it.codigo == "ESTOQUE_BAIXO_b" && it.gravidade == Gravidade.MEDIA })
+        assertTrue(RegrasAlertas.avaliar(base).none { it.codigo.startsWith("ESTOQUE") })
+    }
 }

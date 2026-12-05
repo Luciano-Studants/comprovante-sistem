@@ -135,7 +135,7 @@ fun VendasHubScreen(
                         items(produtos, key = { it.id }) { p ->
                             LinhaSimples(
                                 p.nomeCompleto(),
-                                "Vende por ${Dinheiro.formatar(p.precoCent)}" + (if (p.custoCent > 0) " · custo ${Dinheiro.formatar(p.custoCent)}" else "") + " · ${p.unidade}" + if (p.ativo) "" else " · inativo",
+                                "Vende por ${Dinheiro.formatar(p.precoCent)}" + (if (p.custoCent > 0) " · custo ${Dinheiro.formatar(p.custoCent)}" else "") + " · ${p.unidade}" + textoEstoque(p) + if (p.ativo) "" else " · inativo",
                             ) { onAbrirProduto(p.id) }
                         }
                     }

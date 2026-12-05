@@ -25,6 +25,7 @@ class AlertasRepository @Inject constructor(
     private val parametros: ParametrosPrecificacaoRepository,
     private val gastos: GastosRepository,
     private val relatorios: RelatorioRepository,
+    private val estoque: EstoqueRepository,
 ) {
     suspend fun avaliar(): List<Alerta> {
         val p = parametros.atual().first()
@@ -53,6 +54,7 @@ class AlertasRepository @Inject constructor(
                 mesAnteriorVendas = mesAnt.vendas,
                 mesAnteriorResultadoCent = mesAnt.resultadoEstimadoCent,
                 mesAnteriorTeveLancamentos = mesAnt.gastosPorTipoCent.isNotEmpty(),
+                estoqueBaixo = estoque.produtosComEstoqueBaixo().map { br.com.comprovantesistem.domain.alertas.EstoqueBaixoAlerta(it.id, it.nomeCompleto(), it.estoqueMilli, it.estoqueMinimoMilli) },
             ),
         )
     }

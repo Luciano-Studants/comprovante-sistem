@@ -53,6 +53,8 @@ fun ProdutoFormScreen(
     val e by vm.estado.collectAsStateWithLifecycle()
     val fornecedores by vm.fornecedores.collectAsStateWithLifecycle()
     var dialogoFornecedor by remember { mutableStateOf(false) }
+    var ajustando by remember { mutableStateOf(false) }
+    val movimentos by vm.movimentos.collectAsStateWithLifecycle()
     LaunchedEffect(e.salvo) { if (e.salvo) onVoltar() }
 
     Tela(if (e.id == null) "Novo produto" else "Editar produto", onVoltar, ajuda = "Cadastre o nome e o preço de venda do produto. O custo aparece quando você registra uma compra.") { padding ->
@@ -109,6 +111,40 @@ fun ProdutoFormScreen(
             CampoTexto(e.form.codigo, { v -> vm.alterar { it.copy(codigo = v) } }, "Código (opcional)", e.erros["codigo"])
             CampoTexto(e.form.categoria, { v -> vm.alterar { it.copy(categoria = v) } }, "Categoria (ex.: Vestidos)")
             CampoTexto(e.form.descricao, { v -> vm.alterar { it.copy(descricao = v) } }, "Observações", linhas = 2)
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Controlar estoque", style = MaterialTheme.typography.titleSmall)
+                            Text("O app desconta nas vendas e soma nas compras, e avisa quando estiver acabando.", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+                        }
+                        Switch(checked = e.form.controlaEstoque, onCheckedChange = { v -> vm.alterar { it.copy(controlaEstoque = v) } })
+                    }
+                    if (e.form.controlaEstoque) {
+                        if (e.jaControlava) {
+                            val qtd = br.com.comprovantesistem.domain.Numeros.milliParaCampo(e.estoqueAtualMilli)
+                            Text("Em estoque agora: $qtd ${e.form.unidade}", style = MaterialTheme.typography.titleMedium,
+                                color = if (e.estoqueAtualMilli <= 0) Cores.Vermelho else Cores.Texto)
+                            OutlinedButton(onClick = { ajustando = true }, modifier = Modifier.fillMaxWidth()) { Text("Contei e quero corrigir o estoque") }
+                        } else {
+                            CampoTexto(e.form.estoque, { v -> vm.alterar { it.copy(estoque = v) } }, "Quantas você tem agora?", e.erros["estoque"], KeyboardType.Decimal)
+                        }
+                        CampoTexto(e.form.estoqueMinimo, { v -> vm.alterar { it.copy(estoqueMinimo = v) } }, "Avisar quando sobrar só (opcional)", e.erros["estoqueMinimo"], KeyboardType.Decimal)
+                        if (e.jaControlava && movimentos.isNotEmpty()) {
+                            Text("Últimas movimentações", style = MaterialTheme.typography.labelMedium, color = Cores.TextoSecundario)
+                            movimentos.take(5).forEach { m ->
+                                val sinal = if (m.qtdMilli > 0) "+" else ""
+                                Text(
+                                    br.com.comprovantesistem.data.local.entity.TipoMovimento.rotulo(m.tipo) + (m.motivo?.let { " ($it)" } ?: "") +
+                                        ": $sinal" + br.com.comprovantesistem.domain.Numeros.milliParaCampo(m.qtdMilli) +
+                                        " → " + br.com.comprovantesistem.domain.Numeros.milliParaCampo(m.saldoAposMilli),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             if (e.id != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Switch(checked = e.form.ativo, onCheckedChange = { v -> vm.alterar { it.copy(ativo = v) } })
@@ -123,6 +159,30 @@ fun ProdutoFormScreen(
         }
     }
 
+    if (ajustando) {
+        var novo by remember { mutableStateOf("") }
+        var motivo by remember { mutableStateOf("") }
+        var erro by remember { mutableStateOf<String?>(null) }
+        AlertDialog(
+            onDismissRequest = { ajustando = false },
+            title = { Text("Corrigir o estoque") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CampoTexto(novo, { novo = it }, "Quantas existem de verdade?", erro, KeyboardType.Decimal)
+                    Text("Por que está mudando?", style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Contagem", "Perda ou defeito", "Doação ou brinde", "Devolução").forEach { m ->
+                            ChipFiltro(m, motivo == m) { motivo = m }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.ajustarEstoque(novo, motivo) { err -> erro = err; if (err == null) ajustando = false } }) { Text("Salvar") }
+            },
+            dismissButton = { TextButton(onClick = { ajustando = false }) { Text("Cancelar") } },
+        )
+    }
     if (dialogoFornecedor) {
         var nome by remember { mutableStateOf("") }
         var erro by remember { mutableStateOf<String?>(null) }

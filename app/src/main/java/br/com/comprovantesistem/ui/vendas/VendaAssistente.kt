@@ -235,7 +235,7 @@ private fun PassoProdutos(vm: VendaFormViewModel, avancar: () -> Unit) {
             if (produtos.isEmpty()) Text("Nenhum produto encontrado. Cadastre em Vendas > Produtos ou use um item avulso.", color = Cores.TextoSecundario)
             produtos.forEach { p: ProdutoEntity ->
                 val item = f.itens.firstOrNull { it.produtoId == p.id }
-                CartaoProduto(p.nomeCompleto(), Dinheiro.formatar(p.precoCent) + " · " + p.unidade, item?.qtd ?: "0",
+                CartaoProduto(p.nomeCompleto(), Dinheiro.formatar(p.precoCent) + " · " + p.unidade + textoEstoque(p), item?.qtd ?: "0",
                     { vm.ajustarProduto(p, -1) }, { vm.ajustarProduto(p, 1) })
             }
             OutlinedButton(onClick = { avulso = true }, modifier = Modifier.fillMaxWidth()) { Text("Item avulso (sem cadastro)") }
@@ -362,6 +362,7 @@ private fun PassoPagamento(vm: VendaFormViewModel, avancar: () -> Unit) {
 @Composable
 private fun PassoConfira(vm: VendaFormViewModel, aoMudar: (Int) -> Unit) {
     val f by vm.form.collectAsStateWithLifecycle()
+    val avisosEstoque by vm.avisosEstoque.collectAsStateWithLifecycle()
     val tela by vm.tela.collectAsStateWithLifecycle()
     val previa = f.previa()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -371,6 +372,15 @@ private fun PassoConfira(vm: VendaFormViewModel, aoMudar: (Int) -> Unit) {
                     Text("Cliente", style = MaterialTheme.typography.labelMedium, color = Cores.TextoSecundario)
                     Text(f.cliente?.nome ?: "—", style = MaterialTheme.typography.titleSmall)
                     f.cliente?.telefone?.takeIf { it.isNotBlank() }?.let { Text(Telefone.formatar(it), style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+            if (avisosEstoque.isNotEmpty()) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Atenção ao estoque", style = MaterialTheme.typography.titleSmall, color = Cores.Ambar)
+                        avisosEstoque.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        Text("Você pode concluir a venda mesmo assim; o estoque ficará negativo até a próxima compra ou correção.", style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+                    }
                 }
             }
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -468,4 +478,12 @@ private fun PassoPronto(vm: VendaFormViewModel, onDetalhe: (String) -> Unit, onI
         TextButton(onClick = { tela.finalizadaId?.let(onDetalhe) }) { Text("Ver detalhes da venda") }
         (aviso ?: tela.mensagem)?.let { Text(it, color = Cores.TextoSecundario, style = MaterialTheme.typography.bodySmall) }
     }
+}
+
+/** " · 3 em estoque" / " · sem estoque" para produtos que controlam estoque; vazio para os demais. */
+internal fun textoEstoque(p: ProdutoEntity): String = when {
+    !p.controlaEstoque -> ""
+    p.estoqueMilli <= 0 -> " · sem estoque"
+    p.estoqueBaixo() -> " · acabando (" + br.com.comprovantesistem.domain.Numeros.milliParaCampo(p.estoqueMilli) + ")"
+    else -> " · " + br.com.comprovantesistem.domain.Numeros.milliParaCampo(p.estoqueMilli) + " em estoque"
 }

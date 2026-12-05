@@ -31,6 +31,8 @@ data class ProdutoAlerta(
 
 data class CompraFrete(val freteCent: Long, val totalCent: Long)
 
+data class EstoqueBaixoAlerta(val id: String, val nome: String, val estoqueMilli: Long, val minimoMilli: Long)
+
 data class DadosAlertas(
     val produtos: List<ProdutoAlerta>,
     /** Compras ativas, da mais recente para a mais antiga. */
@@ -41,6 +43,8 @@ data class DadosAlertas(
     val mesAnteriorVendas: Int,
     val mesAnteriorResultadoCent: Long,
     val mesAnteriorTeveLancamentos: Boolean,
+    /** Produtos com estoque controlado que estão zerados, negativos ou abaixo do mínimo. */
+    val estoqueBaixo: List<EstoqueBaixoAlerta> = emptyList(),
 )
 
 object RegrasAlertas {
@@ -54,8 +58,23 @@ object RegrasAlertas {
     private fun pct(bp: Long) = Numeros.basisPointsParaCampo(bp) + "%"
 
     fun avaliar(d: DadosAlertas): List<Alerta> =
-        (custoSubiu(d) + freteAlto(d) + precos(d) + fixasCrescendo(d) + resultadoAnterior(d))
+        (custoSubiu(d) + freteAlto(d) + precos(d) + fixasCrescendo(d) + resultadoAnterior(d) + estoque(d))
             .sortedWith(compareBy({ it.gravidade }, { it.titulo }))
+
+    private fun estoque(d: DadosAlertas) = d.estoqueBaixo.map { p ->
+        val qtd = Numeros.milliParaCampo(maxOf(p.estoqueMilli, 0L))
+        if (p.estoqueMilli <= 0) {
+            Alerta(
+                "ESTOQUE_ZERADO_${p.id}", Gravidade.ALTA, "Sem estoque: ${p.nome}",
+                "O estoque deste produto acabou.", "Veja se é hora de comprar mais ou corrija a contagem no cadastro do produto.", p.id,
+            )
+        } else {
+            Alerta(
+                "ESTOQUE_BAIXO_${p.id}", Gravidade.MEDIA, "Acabando: ${p.nome}",
+                "Restam $qtd, abaixo do mínimo de ${Numeros.milliParaCampo(p.minimoMilli)}.", "Considere repor antes que acabe.", p.id,
+            )
+        }
+    }
 
     private fun custoSubiu(d: DadosAlertas) = d.produtos.mapNotNull { p ->
         val atual = p.historicoCustos.getOrNull(0)?.custoUnitCent ?: return@mapNotNull null

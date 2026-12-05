@@ -35,6 +35,9 @@ data class ProdutoFormState(
     val form: ProdutoForm = ProdutoForm(),
     val erros: Map<String, String> = emptyMap(),
     val salvo: Boolean = false,
+    /** Saldo gravado e se o produto já controlava estoque ao abrir a tela. */
+    val estoqueAtualMilli: Long = 0,
+    val jaControlava: Boolean = false,
 )
 
 @HiltViewModel
@@ -42,7 +45,27 @@ class ProdutoFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repo: ProdutoRepository,
     private val gastos: br.com.comprovantesistem.data.repository.GastosRepository,
+    private val estoque: br.com.comprovantesistem.data.repository.EstoqueRepository,
 ) : ViewModel() {
+    private val idDoProduto: String? = savedStateHandle["id"]
+
+    val movimentos: StateFlow<List<br.com.comprovantesistem.data.local.entity.MovimentoEstoqueEntity>> =
+        (idDoProduto?.let { estoque.movimentos(it) } ?: kotlinx.coroutines.flow.flowOf(emptyList()))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Contagem manual: informa o estoque certo e o motivo. */
+    fun ajustarEstoque(novo: String, motivo: String, aoConcluir: (String?) -> Unit) {
+        val id = idDoProduto ?: return aoConcluir("Salve o produto antes.")
+        val milli = br.com.comprovantesistem.domain.Numeros.paraMilli(novo) ?: return aoConcluir("Quantidade inválida (ex.: 5).")
+        viewModelScope.launch {
+            val erro = estoque.ajustarPara(id, milli, motivo)
+            if (erro == null) {
+                repo.obter(id)?.let { p -> _estado.update { it.copy(estoqueAtualMilli = p.estoqueMilli) } }
+            }
+            aoConcluir(erro)
+        }
+    }
+
     val fornecedores: StateFlow<List<br.com.comprovantesistem.data.local.entity.FornecedorEntity>> = gastos.fornecedores()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -74,7 +97,12 @@ class ProdutoFormViewModel @Inject constructor(
                                 cor = p.cor.orEmpty(),
                                 unidade = p.unidade,
                                 fornecedorId = p.fornecedorId,
+                                controlaEstoque = p.controlaEstoque,
+                                estoque = br.com.comprovantesistem.domain.Numeros.milliParaCampo(p.estoqueMilli),
+                                estoqueMinimo = if (p.estoqueMinimoMilli > 0) br.com.comprovantesistem.domain.Numeros.milliParaCampo(p.estoqueMinimoMilli) else "",
                             ),
+                            estoqueAtualMilli = p.estoqueMilli,
+                            jaControlava = p.controlaEstoque,
                         )
                     }
                 }

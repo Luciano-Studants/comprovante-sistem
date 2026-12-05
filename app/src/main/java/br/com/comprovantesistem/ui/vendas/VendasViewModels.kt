@@ -88,6 +88,20 @@ class VendaFormViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    /** Avisos de estoque: itens da venda acima do que existe em estoque (só para produtos que controlam estoque). */
+    val avisosEstoque: StateFlow<List<String>> = form
+        .map { f ->
+            f.itens.mapNotNull { item ->
+                val p = item.produtoId?.let { produtoRepo.obter(it) } ?: return@mapNotNull null
+                val qtd = Numeros.paraMilli(item.qtd) ?: return@mapNotNull null
+                if (p.controlaEstoque && qtd > p.estoqueMilli) {
+                    val tem = Numeros.milliParaCampo(maxOf(p.estoqueMilli, 0L))
+                    "${p.nomeCompleto()}: você está vendendo ${Numeros.milliParaCampo(qtd)}, mas o estoque tem $tem."
+                } else null
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val produtos: StateFlow<List<ProdutoEntity>> = termoProduto
         .flatMapLatest { produtoRepo.buscar(it.trim()) }
         .map { lista -> lista.filter { it.ativo } }
