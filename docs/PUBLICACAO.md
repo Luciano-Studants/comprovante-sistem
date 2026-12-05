@@ -29,6 +29,8 @@ A chave é o "RG" do app: sem ela, o celular recusa atualizações. Não pode se
    | `KEYSTORE_PASSWORD` | a senha do passo 1 |
    | `KEY_ALIAS` | `caderneta` |
    | `KEY_PASSWORD` | a mesma senha |
+   | `SUPABASE_URL` | Project URL do Supabase (veja `docs/SUPABASE.md`, faça esse guia **antes** da tag) |
+   | `SUPABASE_ANON_KEY` | chave anon public do Supabase |
 
 ## Passo 3 — Levar a versão fechada para a branch principal
 1. No GitHub: **Pull requests** > **New pull request** > base: `main`, compare: `dev` > **Create pull request**.
@@ -54,9 +56,9 @@ git push origin v0.1.0
 4. Se tinha backup: abra o app > crie a senha (passo 6) > Mais > Backup e restauração > Restaurar, e escolha o arquivo `.cdb`.
 
 ## Passo 6 — Criar o acesso (login)
-O login da versão atual é **local**: fica só no celular, sem internet.
+Com o Supabase ligado, o login é a **conta online** (e-mail e senha); a senha também fica guardada de forma segura no celular para abrir o app sem internet.
 1. Na primeira abertura, informe e-mail e senha (mínimo 8 caracteres) e confirme.
-2. Anote a senha em lugar seguro. **Não há "esqueci a senha"** nesta versão: se perder, só limpando os dados do app (o que apaga tudo; por isso o backup).
+2. Se esquecer a senha: na tela de acesso, toque em **Esqueci a senha** (precisa de internet); um código chega por e-mail. Sem o Supabase ligado, não há recuperação.
 3. O app pede a senha ao reabrir, depois de 5 minutos em segundo plano e após o botão "Bloquear o app". Cinco erros seguidos impõem uma espera.
 4. Depois: Mais > Dados da loja (nome, telefone, rodapé) e Mais > Personalizar comprovante (logo e cor).
 
@@ -66,12 +68,8 @@ O login da versão atual é **local**: fica só no celular, sem internet.
 3. Mensagens possíveis: "Ainda não há nenhuma versão publicada" (nenhum Release público existe, ou o repositório é privado), "Sem conexão com a internet", "O GitHub limitou as consultas" (esperar alguns minutos).
 > O repositório precisa ser **público** para o app consultar o Release.
 
-## Passo 8 — Supabase (nuvem): fica para a Fase 2
-A versão atual **não usa Supabase**: tudo fica no celular e funciona sem internet. Não há nada a configurar nele para usar o app hoje. Quando decidirmos sincronizar na nuvem (backup automático, uso em dois aparelhos, versão web), faremos:
-1. Criar conta em supabase.com e um projeto (região São Paulo), com senha forte do banco.
-2. Anotar a **Project URL** e a chave **anon** (a chave `service_role` nunca vai para o app nem para o GitHub).
-3. Criar as tabelas espelho, com acesso por usuária (Row Level Security), e trocar o login local pelo login do Supabase.
-Isso é um bloco de desenvolvimento à parte.
+## Passo 8 — Supabase (login online e dados na nuvem)
+A versão atual já fala com o Supabase. Siga **`docs/SUPABASE.md`** (cerca de 15 minutos) antes de criar a tag no passo 4, para que o APK já saia com a nuvem ligada. Sem os dois segredos do Supabase, o app funciona normalmente, só que sem a conta online (a tela de acesso volta a ser local).
 
 ## Rotina de uso
 - Backup toda semana (o app lembra após 15 dias).
