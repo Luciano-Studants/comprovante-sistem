@@ -15,13 +15,13 @@ Como funciona: o app continua guardando tudo no celular (funciona sem internet).
 ## 3. Ajustar o login por e-mail
 1. **Authentication** > **Sign In / Providers** (ou "Providers") > **Email**: deixe ligado.
 2. Desligue **Confirm email** para a conta já entrar logo depois de criada (como no Rotina Noturna). Se preferir manter ligado, o app avisa para abrir o link do e-mail e depois entrar.
-3. **Authentication** > **Emails** (Email Templates) > **Reset Password**: troque o texto para mostrar o código de 6 dígitos que o app pede:
+3. **E-mails de recuperação (opcional, pode pular agora):** o Supabase só deixa editar os modelos de e-mail depois de configurar um **SMTP próprio** (aviso "Set up custom SMTP to edit templates" na tela Authentication > Emails). Sem isso, o e-mail padrão não traz o código que o app pede, e o envio padrão do Supabase é limitado (poucos e-mails por hora, só para membros da organização). Por isso, **o "Esqueci a senha" por e-mail só funciona depois de configurar o SMTP** e trocar o modelo **Reset password** para:
    ```
    <h2>Nova senha da Caderneta</h2>
    <p>Digite este código no app: <b>{{ .Token }}</b></p>
    ```
-   Salve. (O link padrão não funciona dentro do app; o código sim.)
-4. Observação: o plano gratuito limita a poucos e-mails por hora; basta para recuperar senha.
+   Entrar e criar conta funcionam normalmente sem isso (com "Confirm email" desligado, nenhum e-mail é necessário).
+   - Enquanto o SMTP não estiver pronto, se alguém esquecer a senha, no Supabase abra **SQL Editor** e rode (trocando e-mail e senha nova): `update auth.users set encrypted_password = crypt('NOVA_SENHA_AQUI', gen_salt('bf')) where email = 'email@da.conta';`. Depois entre no app com a nova senha.
 
 ## 4. Copiar as chaves
 1. **Project Settings** (engrenagem) > **API** (ou **API Keys**).
