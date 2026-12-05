@@ -20,8 +20,10 @@ android {
         versionName = System.getenv("VERSION_NAME") ?: "0.1.0-dev"
         // Endereço e chave pública (anon) do Supabase; vêm dos segredos do GitHub. Vazios = só uso local.
         // A chave anon é pública por desenho: quem protege os dados são as regras de segurança do banco (RLS).
-        buildConfigField("String", "SUPABASE_URL", "\"${System.getenv("SUPABASE_URL") ?: ""}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${System.getenv("SUPABASE_ANON_KEY") ?: ""}\"")
+        // Remove espaços, quebras de linha e aspas que costumam vir junto ao colar o segredo.
+        fun segredo(nome: String) = (System.getenv(nome) ?: "").filter { it.isLetterOrDigit() || it in ":/._-" }
+        buildConfigField("String", "SUPABASE_URL", "\"${segredo("SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${segredo("SUPABASE_ANON_KEY")}\"")
     }
 
     signingConfigs {
