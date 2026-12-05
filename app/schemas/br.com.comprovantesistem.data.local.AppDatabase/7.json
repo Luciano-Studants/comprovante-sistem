@@ -1,0 +1,2035 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 7,
+    "identityHash": "1db99915ee877087cd1d39ffc5818e34",
+    "entities": [
+      {
+        "tableName": "loja_perfil",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nome` TEXT NOT NULL, `proprietario` TEXT, `documento` TEXT, `endereco` TEXT, `telefone` TEXT, `email` TEXT, `logo_ref` TEXT, `rodape` TEXT, `versao` INTEGER NOT NULL, `criado_em` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "proprietario",
+            "columnName": "proprietario",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "documento",
+            "columnName": "documento",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "endereco",
+            "columnName": "endereco",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "telefone",
+            "columnName": "telefone",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "logoRef",
+            "columnName": "logo_ref",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "rodape",
+            "columnName": "rodape",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "versao",
+            "columnName": "versao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "cliente",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nome` TEXT NOT NULL, `telefone` TEXT NOT NULL, `email` TEXT, `cpf` TEXT, `endereco` TEXT, `observacoes` TEXT, `ativo` INTEGER NOT NULL, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telefone",
+            "columnName": "telefone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "cpf",
+            "columnName": "cpf",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "endereco",
+            "columnName": "endereco",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ativo",
+            "columnName": "ativo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cliente_nome",
+            "unique": false,
+            "columnNames": [
+              "nome"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cliente_nome` ON `${TABLE_NAME}` (`nome`)"
+          },
+          {
+            "name": "index_cliente_telefone",
+            "unique": false,
+            "columnNames": [
+              "telefone"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cliente_telefone` ON `${TABLE_NAME}` (`telefone`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "produto",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `codigo` TEXT, `nome` TEXT NOT NULL, `categoria` TEXT, `descricao` TEXT, `custo_cent` INTEGER NOT NULL, `preco_cent` INTEGER NOT NULL, `ativo` INTEGER NOT NULL, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, `tamanho` TEXT, `cor` TEXT, `unidade` TEXT NOT NULL DEFAULT 'un', `fornecedor_id` TEXT, `controla_estoque` INTEGER NOT NULL DEFAULT 0, `estoque_milli` INTEGER NOT NULL DEFAULT 0, `estoque_minimo_milli` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigo",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descricao",
+            "columnName": "descricao",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "custoCent",
+            "columnName": "custo_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "precoCent",
+            "columnName": "preco_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ativo",
+            "columnName": "ativo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tamanho",
+            "columnName": "tamanho",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "cor",
+            "columnName": "cor",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "unidade",
+            "columnName": "unidade",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'un'"
+          },
+          {
+            "fieldPath": "fornecedorId",
+            "columnName": "fornecedor_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "controlaEstoque",
+            "columnName": "controla_estoque",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "estoqueMilli",
+            "columnName": "estoque_milli",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "estoqueMinimoMilli",
+            "columnName": "estoque_minimo_milli",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_produto_codigo",
+            "unique": true,
+            "columnNames": [
+              "codigo"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_produto_codigo` ON `${TABLE_NAME}` (`codigo`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "forma_pagamento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nome` TEXT NOT NULL, `padrao` INTEGER NOT NULL, `ativa` INTEGER NOT NULL, `criado_em` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "padrao",
+            "columnName": "padrao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ativa",
+            "columnName": "ativa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "venda",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `numero_local` TEXT NOT NULL, `numero_oficial` INTEGER, `cliente_id` TEXT NOT NULL, `status` TEXT NOT NULL, `estado_negociacao` TEXT NOT NULL, `subtotal_cent` INTEGER NOT NULL, `desconto_geral_tipo` TEXT, `desconto_geral_valor` INTEGER, `desconto_geral_cent` INTEGER NOT NULL, `total_cent` INTEGER NOT NULL, `observacoes` TEXT, `data_venda` TEXT NOT NULL, `finalizada_em` TEXT, `cancelada_em` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`cliente_id`) REFERENCES `cliente`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroLocal",
+            "columnName": "numero_local",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroOficial",
+            "columnName": "numero_oficial",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "clienteId",
+            "columnName": "cliente_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estadoNegociacao",
+            "columnName": "estado_negociacao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "subtotalCent",
+            "columnName": "subtotal_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descontoGeralTipo",
+            "columnName": "desconto_geral_tipo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descontoGeralValor",
+            "columnName": "desconto_geral_valor",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descontoGeralCent",
+            "columnName": "desconto_geral_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalCent",
+            "columnName": "total_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "dataVenda",
+            "columnName": "data_venda",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finalizadaEm",
+            "columnName": "finalizada_em",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "canceladaEm",
+            "columnName": "cancelada_em",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_venda_cliente_id_data_venda",
+            "unique": false,
+            "columnNames": [
+              "cliente_id",
+              "data_venda"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venda_cliente_id_data_venda` ON `${TABLE_NAME}` (`cliente_id`, `data_venda`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "cliente",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "cliente_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "item_venda",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `venda_id` TEXT NOT NULL, `produto_id` TEXT, `descricao` TEXT NOT NULL, `codigo` TEXT, `qtd_milli` INTEGER NOT NULL, `preco_unit_cent` INTEGER NOT NULL, `custo_unit_cent` INTEGER, `desconto_item_tipo` TEXT, `desconto_item_valor` INTEGER, `desconto_item_cent` INTEGER NOT NULL, `desconto_geral_rateado_cent` INTEGER NOT NULL, `total_item_cent` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`venda_id`) REFERENCES `venda`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`produto_id`) REFERENCES `produto`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "produtoId",
+            "columnName": "produto_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descricao",
+            "columnName": "descricao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigo",
+            "columnName": "codigo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "qtdMilli",
+            "columnName": "qtd_milli",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "precoUnitCent",
+            "columnName": "preco_unit_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "custoUnitCent",
+            "columnName": "custo_unit_cent",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descontoItemTipo",
+            "columnName": "desconto_item_tipo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descontoItemValor",
+            "columnName": "desconto_item_valor",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descontoItemCent",
+            "columnName": "desconto_item_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descontoGeralRateadoCent",
+            "columnName": "desconto_geral_rateado_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalItemCent",
+            "columnName": "total_item_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_item_venda_venda_id",
+            "unique": false,
+            "columnNames": [
+              "venda_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_item_venda_venda_id` ON `${TABLE_NAME}` (`venda_id`)"
+          },
+          {
+            "name": "index_item_venda_produto_id",
+            "unique": false,
+            "columnNames": [
+              "produto_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_item_venda_produto_id` ON `${TABLE_NAME}` (`produto_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "venda",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "venda_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "produto",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "produto_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "vencimento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `venda_id` TEXT NOT NULL, `numero_parcela` INTEGER NOT NULL, `valor_cent` INTEGER NOT NULL, `data_prevista` TEXT NOT NULL, `encargos_politica` TEXT, `criado_em` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`venda_id`) REFERENCES `venda`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroParcela",
+            "columnName": "numero_parcela",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorCent",
+            "columnName": "valor_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataPrevista",
+            "columnName": "data_prevista",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "encargosPolitica",
+            "columnName": "encargos_politica",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_vencimento_venda_id",
+            "unique": false,
+            "columnNames": [
+              "venda_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_vencimento_venda_id` ON `${TABLE_NAME}` (`venda_id`)"
+          },
+          {
+            "name": "index_vencimento_data_prevista",
+            "unique": false,
+            "columnNames": [
+              "data_prevista"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_vencimento_data_prevista` ON `${TABLE_NAME}` (`data_prevista`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "venda",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "venda_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "recebimento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `venda_id` TEXT NOT NULL, `vencimento_id` TEXT, `forma_pagamento_id` TEXT NOT NULL, `valor_cent` INTEGER NOT NULL, `data_efetiva` TEXT NOT NULL, `referencia` TEXT, `observacoes` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`venda_id`) REFERENCES `venda`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`vencimento_id`) REFERENCES `vencimento`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`forma_pagamento_id`) REFERENCES `forma_pagamento`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vencimentoId",
+            "columnName": "vencimento_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "formaPagamentoId",
+            "columnName": "forma_pagamento_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorCent",
+            "columnName": "valor_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataEfetiva",
+            "columnName": "data_efetiva",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "referencia",
+            "columnName": "referencia",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_recebimento_venda_id",
+            "unique": false,
+            "columnNames": [
+              "venda_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_recebimento_venda_id` ON `${TABLE_NAME}` (`venda_id`)"
+          },
+          {
+            "name": "index_recebimento_vencimento_id",
+            "unique": false,
+            "columnNames": [
+              "vencimento_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_recebimento_vencimento_id` ON `${TABLE_NAME}` (`vencimento_id`)"
+          },
+          {
+            "name": "index_recebimento_forma_pagamento_id",
+            "unique": false,
+            "columnNames": [
+              "forma_pagamento_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_recebimento_forma_pagamento_id` ON `${TABLE_NAME}` (`forma_pagamento_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "venda",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "venda_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "vencimento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "vencimento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "forma_pagamento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "forma_pagamento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "estorno_ajuste",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `venda_id` TEXT NOT NULL, `recebimento_id` TEXT, `tipo` TEXT NOT NULL, `sentido` TEXT, `valor_cent` INTEGER NOT NULL, `motivo` TEXT NOT NULL, `data_operacao` TEXT NOT NULL, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`venda_id`) REFERENCES `venda`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`recebimento_id`) REFERENCES `recebimento`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recebimentoId",
+            "columnName": "recebimento_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sentido",
+            "columnName": "sentido",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "valorCent",
+            "columnName": "valor_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataOperacao",
+            "columnName": "data_operacao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_estorno_ajuste_venda_id",
+            "unique": false,
+            "columnNames": [
+              "venda_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estorno_ajuste_venda_id` ON `${TABLE_NAME}` (`venda_id`)"
+          },
+          {
+            "name": "index_estorno_ajuste_recebimento_id",
+            "unique": false,
+            "columnNames": [
+              "recebimento_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estorno_ajuste_recebimento_id` ON `${TABLE_NAME}` (`recebimento_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "venda",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "venda_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "recebimento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "recebimento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "comprovante",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `tipo` TEXT NOT NULL, `venda_id` TEXT NOT NULL, `recebimento_id` TEXT, `versao` INTEGER NOT NULL, `dados_json` TEXT NOT NULL, `perfil_loja_versao` INTEGER NOT NULL, `gerado_em` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`venda_id`) REFERENCES `venda`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`recebimento_id`) REFERENCES `recebimento`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recebimentoId",
+            "columnName": "recebimento_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "versao",
+            "columnName": "versao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dadosJson",
+            "columnName": "dados_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "perfilLojaVersao",
+            "columnName": "perfil_loja_versao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "geradoEm",
+            "columnName": "gerado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_comprovante_venda_id",
+            "unique": false,
+            "columnNames": [
+              "venda_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_comprovante_venda_id` ON `${TABLE_NAME}` (`venda_id`)"
+          },
+          {
+            "name": "index_comprovante_recebimento_id",
+            "unique": false,
+            "columnNames": [
+              "recebimento_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_comprovante_recebimento_id` ON `${TABLE_NAME}` (`recebimento_id`)"
+          },
+          {
+            "name": "index_comprovante_venda_id_recebimento_id_tipo_versao",
+            "unique": true,
+            "columnNames": [
+              "venda_id",
+              "recebimento_id",
+              "tipo",
+              "versao"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_comprovante_venda_id_recebimento_id_tipo_versao` ON `${TABLE_NAME}` (`venda_id`, `recebimento_id`, `tipo`, `versao`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "venda",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "venda_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "recebimento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "recebimento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "mensagem_cliente",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `cliente_id` TEXT NOT NULL, `venda_id` TEXT, `tipo` TEXT NOT NULL, `texto` TEXT NOT NULL, `estado` TEXT NOT NULL, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`cliente_id`) REFERENCES `cliente`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`venda_id`) REFERENCES `venda`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clienteId",
+            "columnName": "cliente_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "texto",
+            "columnName": "texto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mensagem_cliente_cliente_id",
+            "unique": false,
+            "columnNames": [
+              "cliente_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mensagem_cliente_cliente_id` ON `${TABLE_NAME}` (`cliente_id`)"
+          },
+          {
+            "name": "index_mensagem_cliente_venda_id",
+            "unique": false,
+            "columnNames": [
+              "venda_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_mensagem_cliente_venda_id` ON `${TABLE_NAME}` (`venda_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "cliente",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "cliente_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "venda",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "venda_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "categoria_gasto",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nome` TEXT NOT NULL, `tipo` TEXT NOT NULL, `ativa` INTEGER NOT NULL, `padrao` INTEGER NOT NULL, `criado_em` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ativa",
+            "columnName": "ativa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "padrao",
+            "columnName": "padrao",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_categoria_gasto_nome",
+            "unique": false,
+            "columnNames": [
+              "nome"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_categoria_gasto_nome` ON `${TABLE_NAME}` (`nome`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "fornecedor",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `nome` TEXT NOT NULL, `telefone` TEXT, `observacoes` TEXT, `ativo` INTEGER NOT NULL, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telefone",
+            "columnName": "telefone",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "ativo",
+            "columnName": "ativo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_fornecedor_nome",
+            "unique": false,
+            "columnNames": [
+              "nome"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_fornecedor_nome` ON `${TABLE_NAME}` (`nome`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "lancamento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `categoria_id` TEXT NOT NULL, `fornecedor_id` TEXT, `descricao` TEXT NOT NULL, `valor_cent` INTEGER NOT NULL, `data_competencia` TEXT NOT NULL, `vencimento` TEXT NOT NULL, `situacao` TEXT NOT NULL, `data_pagamento` TEXT, `forma_pagamento_id` TEXT, `grupo_recorrencia_id` TEXT, `numero_recorrencia` INTEGER, `observacoes` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`categoria_id`) REFERENCES `categoria_gasto`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`fornecedor_id`) REFERENCES `fornecedor`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`forma_pagamento_id`) REFERENCES `forma_pagamento`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoriaId",
+            "columnName": "categoria_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fornecedorId",
+            "columnName": "fornecedor_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "descricao",
+            "columnName": "descricao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorCent",
+            "columnName": "valor_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataCompetencia",
+            "columnName": "data_competencia",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vencimento",
+            "columnName": "vencimento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "situacao",
+            "columnName": "situacao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataPagamento",
+            "columnName": "data_pagamento",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "formaPagamentoId",
+            "columnName": "forma_pagamento_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "grupoRecorrenciaId",
+            "columnName": "grupo_recorrencia_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "numeroRecorrencia",
+            "columnName": "numero_recorrencia",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_lancamento_categoria_id",
+            "unique": false,
+            "columnNames": [
+              "categoria_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_lancamento_categoria_id` ON `${TABLE_NAME}` (`categoria_id`)"
+          },
+          {
+            "name": "index_lancamento_fornecedor_id",
+            "unique": false,
+            "columnNames": [
+              "fornecedor_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_lancamento_fornecedor_id` ON `${TABLE_NAME}` (`fornecedor_id`)"
+          },
+          {
+            "name": "index_lancamento_forma_pagamento_id",
+            "unique": false,
+            "columnNames": [
+              "forma_pagamento_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_lancamento_forma_pagamento_id` ON `${TABLE_NAME}` (`forma_pagamento_id`)"
+          },
+          {
+            "name": "index_lancamento_data_competencia",
+            "unique": false,
+            "columnNames": [
+              "data_competencia"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_lancamento_data_competencia` ON `${TABLE_NAME}` (`data_competencia`)"
+          },
+          {
+            "name": "index_lancamento_situacao",
+            "unique": false,
+            "columnNames": [
+              "situacao"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_lancamento_situacao` ON `${TABLE_NAME}` (`situacao`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "categoria_gasto",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "categoria_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "fornecedor",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "fornecedor_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "forma_pagamento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "forma_pagamento_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "compra",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `fornecedor_id` TEXT, `data_compra` TEXT NOT NULL, `frete_cent` INTEGER NOT NULL, `seguro_cent` INTEGER NOT NULL, `outros_cent` INTEGER NOT NULL, `desconto_geral_cent` INTEGER NOT NULL, `criterio_rateio` TEXT NOT NULL, `total_cent` INTEGER NOT NULL, `situacao` TEXT NOT NULL, `lancamento_id` TEXT, `observacoes` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`fornecedor_id`) REFERENCES `fornecedor`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fornecedorId",
+            "columnName": "fornecedor_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "dataCompra",
+            "columnName": "data_compra",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "freteCent",
+            "columnName": "frete_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seguroCent",
+            "columnName": "seguro_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outrosCent",
+            "columnName": "outros_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descontoGeralCent",
+            "columnName": "desconto_geral_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criterioRateio",
+            "columnName": "criterio_rateio",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalCent",
+            "columnName": "total_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "situacao",
+            "columnName": "situacao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lancamentoId",
+            "columnName": "lancamento_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_compra_fornecedor_id",
+            "unique": false,
+            "columnNames": [
+              "fornecedor_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_fornecedor_id` ON `${TABLE_NAME}` (`fornecedor_id`)"
+          },
+          {
+            "name": "index_compra_data_compra",
+            "unique": false,
+            "columnNames": [
+              "data_compra"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_data_compra` ON `${TABLE_NAME}` (`data_compra`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "fornecedor",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "fornecedor_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "compra_item",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `compra_id` TEXT NOT NULL, `produto_id` TEXT NOT NULL, `qtd_milli` INTEGER NOT NULL, `preco_unit_cent` INTEGER NOT NULL, `desconto_item_cent` INTEGER NOT NULL, `entrada_rateada_cent` INTEGER NOT NULL, `desconto_geral_rateado_cent` INTEGER NOT NULL, `custo_total_cent` INTEGER NOT NULL, `custo_unit_cent` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`compra_id`) REFERENCES `compra`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`produto_id`) REFERENCES `produto`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "compraId",
+            "columnName": "compra_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "produtoId",
+            "columnName": "produto_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "qtdMilli",
+            "columnName": "qtd_milli",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "precoUnitCent",
+            "columnName": "preco_unit_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descontoItemCent",
+            "columnName": "desconto_item_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entradaRateadaCent",
+            "columnName": "entrada_rateada_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descontoGeralRateadoCent",
+            "columnName": "desconto_geral_rateado_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "custoTotalCent",
+            "columnName": "custo_total_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "custoUnitCent",
+            "columnName": "custo_unit_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_compra_item_compra_id",
+            "unique": false,
+            "columnNames": [
+              "compra_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_item_compra_id` ON `${TABLE_NAME}` (`compra_id`)"
+          },
+          {
+            "name": "index_compra_item_produto_id",
+            "unique": false,
+            "columnNames": [
+              "produto_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_item_produto_id` ON `${TABLE_NAME}` (`produto_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "compra",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "compra_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "produto",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "produto_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "custo_produto_historico",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `produto_id` TEXT NOT NULL, `compra_item_id` TEXT NOT NULL, `custo_unit_cent` INTEGER NOT NULL, `data_vigencia` TEXT NOT NULL, `criado_em` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`produto_id`) REFERENCES `produto`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`compra_item_id`) REFERENCES `compra_item`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "produtoId",
+            "columnName": "produto_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "compraItemId",
+            "columnName": "compra_item_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "custoUnitCent",
+            "columnName": "custo_unit_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataVigencia",
+            "columnName": "data_vigencia",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_custo_produto_historico_produto_id",
+            "unique": false,
+            "columnNames": [
+              "produto_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_custo_produto_historico_produto_id` ON `${TABLE_NAME}` (`produto_id`)"
+          },
+          {
+            "name": "index_custo_produto_historico_compra_item_id",
+            "unique": false,
+            "columnNames": [
+              "compra_item_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_custo_produto_historico_compra_item_id` ON `${TABLE_NAME}` (`compra_item_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "produto",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "produto_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "compra_item",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "compra_item_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "parametros_precificacao",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `impostos_bp` INTEGER NOT NULL, `comissao_bp` INTEGER NOT NULL, `taxa_pagamento_bp` INTEGER NOT NULL, `taxa_fixa_cent` INTEGER NOT NULL, `embalagem_cent` INTEGER NOT NULL, `margem_desejada_bp` INTEGER NOT NULL, `volume_previsto_milli` INTEGER NOT NULL, `fixas_mensais_cent` INTEGER, `atualizado_em` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "impostosBp",
+            "columnName": "impostos_bp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "comissaoBp",
+            "columnName": "comissao_bp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "taxaPagamentoBp",
+            "columnName": "taxa_pagamento_bp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "taxaFixaCent",
+            "columnName": "taxa_fixa_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "embalagemCent",
+            "columnName": "embalagem_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "margemDesejadaBp",
+            "columnName": "margem_desejada_bp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "volumePrevistoMilli",
+            "columnName": "volume_previsto_milli",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fixasMensaisCent",
+            "columnName": "fixas_mensais_cent",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "atualizadoEm",
+            "columnName": "atualizado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "meta_mes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`mes` TEXT NOT NULL, `valor_cent` INTEGER NOT NULL, `atualizado_em` TEXT NOT NULL, PRIMARY KEY(`mes`))",
+        "fields": [
+          {
+            "fieldPath": "mes",
+            "columnName": "mes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorCent",
+            "columnName": "valor_cent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "atualizadoEm",
+            "columnName": "atualizado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "mes"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "movimento_estoque",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `produto_id` TEXT NOT NULL, `tipo` TEXT NOT NULL, `qtd_milli` INTEGER NOT NULL, `saldo_apos_milli` INTEGER NOT NULL, `motivo` TEXT, `venda_id` TEXT, `compra_id` TEXT, `criado_em` TEXT NOT NULL, `dispositivo_id` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "produtoId",
+            "columnName": "produto_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "qtdMilli",
+            "columnName": "qtd_milli",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "saldoAposMilli",
+            "columnName": "saldo_apos_milli",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "vendaId",
+            "columnName": "venda_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "compraId",
+            "columnName": "compra_id",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispositivoId",
+            "columnName": "dispositivo_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_movimento_estoque_produto_id",
+            "unique": false,
+            "columnNames": [
+              "produto_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimento_estoque_produto_id` ON `${TABLE_NAME}` (`produto_id`)"
+          }
+        ],
+        "foreignKeys": []
+      }
+    ],
+    "views": [
+      {
+        "viewName": "v_saldo_venda",
+        "createSql": "CREATE VIEW `${VIEW_NAME}` AS SELECT v.id AS venda_id,\n               v.total_cent AS total_cent,\n               (COALESCE((SELECT SUM(r.valor_cent) FROM recebimento r WHERE r.venda_id = v.id), 0)\n                - COALESCE((SELECT SUM(e.valor_cent) FROM estorno_ajuste e\n                            WHERE e.venda_id = v.id AND e.tipo = 'estorno_recebimento'), 0)) AS recebido_liquido_cent,\n               (COALESCE((SELECT SUM(e.valor_cent) FROM estorno_ajuste e\n                          WHERE e.venda_id = v.id AND e.tipo IN ('abatimento', 'ajuste') AND e.sentido = 'credito'), 0)\n                - COALESCE((SELECT SUM(e.valor_cent) FROM estorno_ajuste e\n                            WHERE e.venda_id = v.id AND e.tipo = 'ajuste' AND e.sentido = 'debito'), 0)) AS ajustes_liquidos_cent\n        FROM venda v"
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1db99915ee877087cd1d39ffc5818e34')"
+    ]
+  }
+}

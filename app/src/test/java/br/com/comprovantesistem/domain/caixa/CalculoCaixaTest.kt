@@ -15,7 +15,7 @@ class CalculoCaixaTest {
         assertEquals(25, p.percentual)
         assertEquals(750_00, p.faltaCent)
         assertEquals(28, p.diasRestantes) // 4 a 31 de dezembro
-        assertEquals(26_786, p.porDiaCent) // 75000 / 28 arredondado para cima
+        assertEquals(2_679, p.porDiaCent) // 75000 / 28 arredondado para cima
     }
 
     @Test fun metaBatidaOuSuperada() {
@@ -45,7 +45,7 @@ class CalculoCaixaTest {
 
     @Test fun previsaoSeparaAtrasadoSemanasEForaDoPrazo() {
         val entradas = listOf("2026-12-01" to 100_00L, "2026-12-05" to 200_00L, "2026-12-20" to 50_00L, "2027-02-01" to 999_00L)
-        val saidas = listOf("2026-12-10" to 300_00L, "2026-12-04" to 20_00L)
+        val saidas = listOf("2026-12-12" to 300_00L, "2026-12-04" to 20_00L)
         val p = CalculoCaixa.prever(hoje, entradas, saidas)
         assertEquals(100_00, p.atrasadoReceberCent)
         assertEquals(0, p.atrasadoPagarCent)
