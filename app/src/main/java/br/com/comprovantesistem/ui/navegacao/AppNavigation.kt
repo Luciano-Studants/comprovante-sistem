@@ -100,6 +100,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onPersonalizar = { nav.navigate("personalizar-comprovante") },
                 onBackup = { nav.navigate("backup") },
                 onCatalogo = { nav.navigate("catalogo") },
+                onNuvem = { nav.navigate("nuvem") },
                 onAtualizacao = { nav.navigate("atualizacao") },
                 onBloquear = onBloquear,
             )
@@ -183,6 +184,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
         ) { PrecificacaoScreen(onVoltar = { nav.popBackStack() }, onParametros = { nav.navigate("precificacao/parametros") }) }
         composable("alertas") { AlertasScreen(onVoltar = { nav.popBackStack() }, onPrecificar = { id -> nav.navigate("precificacao?id=$id") }) }
         composable("catalogo") { br.com.comprovantesistem.ui.catalogo.CatalogoScreen(onVoltar = { nav.popBackStack() }) }
+        composable("nuvem") { br.com.comprovantesistem.ui.nuvem.NuvemScreen(onVoltar = { nav.popBackStack() }) }
         composable("meta-caixa") { MetaCaixaScreen(onVoltar = { nav.popBackStack() }) }
         composable("relatorios") { RelatoriosScreen(onVoltar = { nav.popBackStack() }) }
         composable("precificacao/parametros") { ParametrosPrecificacaoScreen(onVoltar = { nav.popBackStack() }) }

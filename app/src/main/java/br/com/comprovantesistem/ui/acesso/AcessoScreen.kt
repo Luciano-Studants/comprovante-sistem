@@ -44,13 +44,28 @@ fun AcessoScreen(estado: EstadoAcesso, vm: AcessoViewModel) {
     var senha by remember { mutableStateOf("") }
     var confirmacao by remember { mutableStateOf("") }
     val criando = estado.fase == FaseAcesso.CRIAR
+    val nuvemVm: br.com.comprovantesistem.ui.nuvem.NuvemViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val comNuvem = nuvemVm.configurada
+    var recuperando by remember { mutableStateOf(false) }
 
     Tela(if (criando) "Criar acesso" else "Caderneta") { padding ->
         Column(
             modifier = Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (criando) {
+            if (comNuvem && (criando || recuperando)) {
+                Text(
+                    if (criando) "Entre com a sua conta para usar a Caderneta. Na primeira vez é preciso internet; depois o app abre mesmo sem conexão."
+                    else "Vamos enviar um código para o seu e-mail para você criar uma nova senha.",
+                )
+                br.com.comprovantesistem.ui.nuvem.FormularioConta(
+                    nuvemVm,
+                    emailInicial = estado.email.orEmpty(),
+                    modoInicial = if (recuperando) br.com.comprovantesistem.ui.nuvem.ModoConta.PEDIR_CODIGO else br.com.comprovantesistem.ui.nuvem.ModoConta.ENTRAR,
+                    aoSucesso = { recuperando = false; vm.liberar() },
+                )
+                if (recuperando) androidx.compose.material3.TextButton(onClick = { recuperando = false }) { Text("Voltar") }
+            } else if (criando) {
                 Text("Defina o e-mail e a senha do proprietário. Eles ficam apenas neste aparelho; não há recuperação de senha na versão local.")
                 CampoTexto(email, { email = it }, "E-mail", estado.erros["email"], KeyboardType.Email)
                 CampoSenha(senha, { senha = it }, "Senha (mín. 8 caracteres)", estado.erros["senha"])
@@ -66,6 +81,7 @@ fun AcessoScreen(estado: EstadoAcesso, vm: AcessoViewModel) {
                     enabled = senha.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Entrar") }
+                if (comNuvem) androidx.compose.material3.TextButton(onClick = { recuperando = true }) { Text("Esqueci a senha") }
             }
         }
     }

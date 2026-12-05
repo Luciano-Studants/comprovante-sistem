@@ -28,6 +28,9 @@ object RestauradorBackup {
             destino.parentFile?.mkdirs()
             novo.copyTo(destino, overwrite = true)
 
+            // depois de restaurar, a próxima sincronização relê tudo da nuvem
+            contexto.getSharedPreferences("nuvem", Context.MODE_PRIVATE).edit().remove("cursor").apply()
+
             val logoDestino = File(contexto.filesDir, "logo_comprovante.png")
             val logo = File(pasta, BackupRepository.LOGO)
             if (logo.exists()) logo.copyTo(logoDestino, overwrite = true) else logoDestino.delete()

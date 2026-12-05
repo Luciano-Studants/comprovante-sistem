@@ -80,5 +80,12 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6, DE_6_PARA_7, DE_7_PARA_8)
+    /** 8 -> 9: controle da sincronização com a nuvem. Só acrescenta. */
+    val DE_8_PARA_9 = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `sync_estado` (`tabela` TEXT NOT NULL, `chave` TEXT NOT NULL, `hash` TEXT NOT NULL, PRIMARY KEY(`tabela`, `chave`))""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6, DE_6_PARA_7, DE_7_PARA_8, DE_8_PARA_9)
 }

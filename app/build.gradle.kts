@@ -18,6 +18,10 @@ android {
         // Definidos pelo pipeline de release (tag vX.Y.Z); valores locais para desenvolvimento.
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("VERSION_NAME") ?: "0.1.0-dev"
+        // Endereço e chave pública (anon) do Supabase; vêm dos segredos do GitHub. Vazios = só uso local.
+        // A chave anon é pública por desenho: quem protege os dados são as regras de segurança do banco (RLS).
+        buildConfigField("String", "SUPABASE_URL", "\"${System.getenv("SUPABASE_URL") ?: ""}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${System.getenv("SUPABASE_ANON_KEY") ?: ""}\"")
     }
 
     signingConfigs {
@@ -49,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true

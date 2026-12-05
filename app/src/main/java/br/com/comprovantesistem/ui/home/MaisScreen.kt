@@ -30,6 +30,7 @@ fun MaisScreen(
     onPersonalizar: () -> Unit,
     onBackup: () -> Unit,
     onCatalogo: () -> Unit = {},
+    onNuvem: () -> Unit = {},
     onAtualizacao: () -> Unit,
     onBloquear: (() -> Unit)? = null,
     prefs: br.com.comprovantesistem.ui.preferencias.PreferenciasViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
@@ -48,6 +49,7 @@ fun MaisScreen(
                     LinhaMenu(Icones.Sino, "Avisos", "Recomendações para o seu negócio", onAvisos)
                     LinhaMenu(Icones.Pessoa, "Dados da loja", "Nome, telefone, endereço e rodapé", onLoja)
                     LinhaMenu(Icones.Recibo, "Personalizar comprovante", "Logo e cor de fundo do comprovante", onPersonalizar)
+                    LinhaMenu(Icones.Caixa, "Nuvem e sincronização", "Conta online e dados guardados na nuvem", onNuvem)
                     LinhaMenu(Icones.Etiqueta, "Catálogo de produtos", "PDF com fotos e preços para enviar", onCatalogo)
                     LinhaMenu(Icones.Caixa, "Backup e restauração", "Guardar uma cópia dos seus dados", onBackup)
                     LinhaMenu(Icones.Dinheiro, "Formas de pagamento", "Dinheiro, Pix, cartão e outras", onFormas)

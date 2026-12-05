@@ -54,6 +54,18 @@ class AcessoRepository @Inject constructor(@ApplicationContext context: Context)
         return ResultadoCriarAcesso.Sucesso
     }
 
+    /** Grava (ou troca) o acesso local com o e-mail e a senha da conta na nuvem, para destravar também sem internet. */
+    fun definirDaNuvem(email: String, senha: String) {
+        val sal = SenhaHash.novoSal()
+        prefs.edit()
+            .putString("email", email.trim().lowercase())
+            .putString("sal", Base64.encodeToString(sal, Base64.NO_WRAP))
+            .putString("hash", Base64.encodeToString(SenhaHash.hash(senha, sal), Base64.NO_WRAP))
+            .putInt("falhas", 0)
+            .putLong("espera_ate", 0)
+            .apply()
+    }
+
     fun verificar(senha: String): ResultadoLogin {
         val hashSalvo = prefs.getString("hash", null)?.let { Base64.decode(it, Base64.NO_WRAP) }
         val sal = prefs.getString("sal", null)?.let { Base64.decode(it, Base64.NO_WRAP) }

@@ -38,6 +38,11 @@ class AcessoViewModel @Inject constructor(private val repo: AcessoRepository) : 
         }
     }
 
+    /** Depois de entrar na conta da nuvem (o acesso local já foi alinhado): libera o app. */
+    fun liberar() {
+        _estado.value = EstadoAcesso(FaseAcesso.LIBERADO, repo.email())
+    }
+
     fun entrar(senha: String) {
         when (val r = repo.verificar(senha)) {
             ResultadoLogin.Sucesso -> _estado.value = EstadoAcesso(FaseAcesso.LIBERADO, repo.email())
