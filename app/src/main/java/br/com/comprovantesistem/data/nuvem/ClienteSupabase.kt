@@ -51,7 +51,9 @@ open class ClienteSupabase @Inject constructor(private val sessao: SessaoNuvem) 
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
             c.setRequestProperty("apikey", chave)
-            c.setRequestProperty("Authorization", "Bearer ${token ?: chave}")
+            // Chaves novas (sb_publishable_...) não são JWT: vão só no cabeçalho apikey. Depois do login, vale o token da pessoa.
+            if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
+            else if (!chave.startsWith("sb_")) c.setRequestProperty("Authorization", "Bearer $chave")
             c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty("Accept", "application/json")
             extras.forEach { (k, v) -> c.setRequestProperty(k, v) }

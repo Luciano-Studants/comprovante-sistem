@@ -25,7 +25,7 @@ Como funciona: o app continua guardando tudo no celular (funciona sem internet).
 
 ## 4. Copiar as chaves
 1. **Project Settings** (engrenagem) > **API** (ou **API Keys**).
-2. Copie a **Project URL** (`https://xxxx.supabase.co`) e a chave **anon public** (começa com `eyJ...`; se só aparecer a "publishable key" `sb_publishable_...`, ela também serve).
+2. Em **API Keys**, copie a **Publishable key** (`sb_publishable_...`; em projetos mais antigos pode ser a chave `anon` `eyJ...`, que também serve). A **Project URL** é `https://` + o código do projeto + `.supabase.co` (o código aparece na barra de endereço do dashboard, depois de `/project/`; também está em Project Settings > General / Data API).
 3. **Nunca** use a chave `service_role` / secret: ela dá acesso total e não pode ir para o app nem para o GitHub.
 
 ## 5. Cadastrar no GitHub
