@@ -19,6 +19,7 @@ import br.com.comprovantesistem.ui.gastos.GastosScreen
 import br.com.comprovantesistem.ui.home.HomeScreen
 import br.com.comprovantesistem.ui.precificacao.ParametrosPrecificacaoScreen
 import br.com.comprovantesistem.ui.precificacao.PrecificacaoScreen
+import br.com.comprovantesistem.ui.caixa.MetaCaixaScreen
 import br.com.comprovantesistem.ui.relatorios.RelatoriosScreen
 import br.com.comprovantesistem.ui.alertas.AlertasScreen
 import br.com.comprovantesistem.ui.loja.LojaPerfilScreen
@@ -78,6 +79,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onAvisos = { nav.navigate("alertas") },
                 onRelatorios = { nav.navigate("relatorios") },
                 onBackup = { nav.navigate("backup") },
+                onMetaCaixa = { nav.navigate("meta-caixa") },
             )
         }
         composable("dinheiro") {
@@ -86,6 +88,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
                 onAPagar = { nav.navigate("gastos") },
                 onCompras = { nav.navigate("compras") },
                 onPrecoDeVenda = { nav.navigate("precificacao") },
+                onMetaCaixa = { nav.navigate("meta-caixa") },
             )
         }
         composable("mais") {
@@ -178,6 +181,7 @@ fun AppNavigation(onBloquear: (() -> Unit)? = null) {
             arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null }),
         ) { PrecificacaoScreen(onVoltar = { nav.popBackStack() }, onParametros = { nav.navigate("precificacao/parametros") }) }
         composable("alertas") { AlertasScreen(onVoltar = { nav.popBackStack() }, onPrecificar = { id -> nav.navigate("precificacao?id=$id") }) }
+        composable("meta-caixa") { MetaCaixaScreen(onVoltar = { nav.popBackStack() }) }
         composable("relatorios") { RelatoriosScreen(onVoltar = { nav.popBackStack() }) }
         composable("precificacao/parametros") { ParametrosPrecificacaoScreen(onVoltar = { nav.popBackStack() }) }
         composable("compras") { ComprasScreen(onVoltar = { nav.popBackStack() }, onNova = { nav.navigate("compras/form") }, onCorrigir = { nav.navigate("compras/form?corrigir=$it") }) }

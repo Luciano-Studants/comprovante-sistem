@@ -14,6 +14,7 @@ import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
 import br.com.comprovantesistem.data.local.dao.FormaPagamentoDao
 import br.com.comprovantesistem.data.local.dao.ItemVendaDao
 import br.com.comprovantesistem.data.local.dao.LojaPerfilDao
+import br.com.comprovantesistem.data.local.dao.MetaMesDao
 import br.com.comprovantesistem.data.local.dao.ParametrosPrecificacaoDao
 import br.com.comprovantesistem.data.local.dao.RelatorioDao
 import br.com.comprovantesistem.data.local.dao.MensagemClienteDao
@@ -34,6 +35,7 @@ import br.com.comprovantesistem.data.local.entity.LancamentoEntity
 import br.com.comprovantesistem.data.local.entity.MovimentoEstoqueEntity
 import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
+import br.com.comprovantesistem.data.local.entity.MetaMesEntity
 import br.com.comprovantesistem.data.local.entity.ParametrosPrecificacaoEntity
 import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
@@ -64,6 +66,7 @@ import java.util.UUID
         CompraItemEntity::class,
         CustoProdutoHistoricoEntity::class,
         ParametrosPrecificacaoEntity::class,
+        MetaMesEntity::class,
         MovimentoEstoqueEntity::class,
     ],
     views = [SaldoVenda::class],
@@ -88,13 +91,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lancamentoDao(): LancamentoDao
     abstract fun compraDao(): CompraDao
     abstract fun parametrosPrecificacaoDao(): ParametrosPrecificacaoDao
+    abstract fun metaMesDao(): MetaMesDao
     abstract fun relatorioDao(): RelatorioDao
 
     companion object {
         const val NOME = "comprovante.db"
 
         /** Versão do esquema. Ao aumentar: adicione a Migration em Migracoes e o novo schemas/N.json (ver docs/RELEASE.md). */
-        const val VERSAO = 6
+        const val VERSAO = 7
     }
 }
 

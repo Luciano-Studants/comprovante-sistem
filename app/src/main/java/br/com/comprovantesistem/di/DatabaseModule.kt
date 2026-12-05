@@ -16,6 +16,7 @@ import br.com.comprovantesistem.data.local.dao.EstornoAjusteDao
 import br.com.comprovantesistem.data.local.dao.FormaPagamentoDao
 import br.com.comprovantesistem.data.local.dao.ItemVendaDao
 import br.com.comprovantesistem.data.local.dao.LojaPerfilDao
+import br.com.comprovantesistem.data.local.dao.MetaMesDao
 import br.com.comprovantesistem.data.local.dao.ParametrosPrecificacaoDao
 import br.com.comprovantesistem.data.local.dao.RelatorioDao
 import br.com.comprovantesistem.data.local.dao.MensagemClienteDao
@@ -59,5 +60,6 @@ object DatabaseModule {
     @Provides fun lancamentoDao(db: AppDatabase): LancamentoDao = db.lancamentoDao()
     @Provides fun compraDao(db: AppDatabase): CompraDao = db.compraDao()
     @Provides fun parametrosPrecificacaoDao(db: AppDatabase): ParametrosPrecificacaoDao = db.parametrosPrecificacaoDao()
+    @Provides fun metaMesDao(db: AppDatabase): MetaMesDao = db.metaMesDao()
     @Provides fun relatorioDao(db: AppDatabase): RelatorioDao = db.relatorioDao()
 }

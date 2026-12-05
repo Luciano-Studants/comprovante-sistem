@@ -19,6 +19,7 @@ import br.com.comprovantesistem.data.local.entity.ItemVendaEntity
 import br.com.comprovantesistem.data.local.entity.LancamentoEntity
 import br.com.comprovantesistem.data.local.entity.LojaPerfilEntity
 import br.com.comprovantesistem.data.local.entity.MensagemClienteEntity
+import br.com.comprovantesistem.data.local.entity.MetaMesEntity
 import br.com.comprovantesistem.data.local.entity.ParametrosPrecificacaoEntity
 import br.com.comprovantesistem.data.local.entity.ProdutoEntity
 import br.com.comprovantesistem.data.local.entity.RecebimentoEntity
@@ -377,6 +378,19 @@ interface ParametrosPrecificacaoDao {
     suspend fun salvar(parametros: ParametrosPrecificacaoEntity)
 }
 
+
+@Dao
+interface MetaMesDao {
+    /** Meta do mês pedido ou, se não houver, a mais recente definida antes dele. */
+    @Query("SELECT * FROM meta_mes WHERE mes <= :mes ORDER BY mes DESC LIMIT 1")
+    fun vigente(mes: String): Flow<MetaMesEntity?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun salvar(meta: MetaMesEntity)
+
+    @Query("DELETE FROM meta_mes WHERE mes = :mes")
+    suspend fun remover(mes: String)
+}
 
 /** Consultas só de leitura para os relatórios. */
 @Dao

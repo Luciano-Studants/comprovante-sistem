@@ -66,5 +66,12 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6)
+    /** 6 -> 7: meta de faturamento por mês. Só acrescenta. */
+    val DE_6_PARA_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE IF NOT EXISTS `meta_mes` (`mes` TEXT NOT NULL, `valor_cent` INTEGER NOT NULL, `atualizado_em` TEXT NOT NULL, PRIMARY KEY(`mes`))""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6, DE_6_PARA_7)
 }

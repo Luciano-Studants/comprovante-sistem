@@ -56,7 +56,11 @@ class HomeViewModel @Inject constructor(
     private val alertasRepo: AlertasRepository,
     private val backup: br.com.comprovantesistem.data.backup.BackupRepository,
     prefs: br.com.comprovantesistem.data.PreferenciasApp,
+    caixa: br.com.comprovantesistem.data.repository.CaixaRepository,
 ) : ViewModel() {
+    val meta: StateFlow<br.com.comprovantesistem.domain.caixa.ProgressoMeta?> = caixa.progressoDoMes()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val temDados = MutableStateFlow(false)
     val lembrarBackup: StateFlow<Boolean> = kotlinx.coroutines.flow.combine(prefs.ultimoBackup, temDados) { ultimo, dados ->
         br.com.comprovantesistem.domain.backup.RegrasBackup.precisaLembrar(ultimo, br.com.comprovantesistem.domain.Datas.hoje(), dados)
@@ -92,11 +96,13 @@ fun HomeScreen(
     onAvisos: () -> Unit,
     onRelatorios: () -> Unit,
     onBackup: () -> Unit = {},
+    onMetaCaixa: () -> Unit = {},
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val r by vm.resumo.collectAsStateWithLifecycle()
     val avisos by vm.avisos.collectAsStateWithLifecycle()
     val lembrarBackup by vm.lembrarBackup.collectAsStateWithLifecycle()
+    val meta by vm.meta.collectAsStateWithLifecycle()
     Tela(
         titulo = "${saudacao()}! O que você quer fazer?",
         ajuda = "Os quatro botões grandes levam às tarefas do dia a dia. Abaixo você vê o que vence hoje e os avisos do app. Use a barra de baixo para ir às outras áreas.",
@@ -135,6 +141,27 @@ fun HomeScreen(
                         if (r.vendasAtrasadas == 0) "nenhuma" else "${r.vendasAtrasadas} · ${Dinheiro.formatar(r.atrasadoCent)}",
                         if (r.vendasAtrasadas > 0) Cores.Vermelho else Cores.TextoSecundario,
                     )
+                }
+            }
+            Card(modifier = Modifier.fillMaxWidth().clickable { onMetaCaixa() }) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Meta do mês", style = MaterialTheme.typography.titleMedium)
+                    val m = meta
+                    if (m == null) {
+                        Text("Defina quanto quer vender neste mês e acompanhe aqui. Toque para definir e ver a previsão de caixa.", color = Cores.TextoSecundario)
+                    } else {
+                        Text("${Dinheiro.formatar(m.realizadoCent)} de ${Dinheiro.formatar(m.metaCent)} (${m.percentual}%)")
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { (m.percentual / 100f).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = if (m.faltaCent == 0L) Cores.Verde else Cores.Azul,
+                            trackColor = Cores.AzulFundo,
+                        )
+                        Text(
+                            if (m.faltaCent == 0L) "Meta batida! Parabéns." else "Faltam ${Dinheiro.formatar(m.faltaCent)} em ${m.diasRestantes} dias.",
+                            color = if (m.faltaCent == 0L) Cores.Verde else Cores.TextoSecundario,
+                        )
+                    }
                 }
             }
             Card(modifier = Modifier.fillMaxWidth()) {

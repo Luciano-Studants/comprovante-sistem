@@ -36,6 +36,7 @@ fun DinheiroScreen(
     onAPagar: () -> Unit,
     onCompras: () -> Unit,
     onPrecoDeVenda: () -> Unit,
+    onMetaCaixa: () -> Unit = {},
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val r by vm.resumo.collectAsStateWithLifecycle()
@@ -51,6 +52,7 @@ fun DinheiroScreen(
             CartaoGrande(Icones.Recibo, "A pagar", Dinheiro.formatar(r.totalAPagarCent) + " em contas abertas", onAPagar)
             CartaoGrande(Icones.Caixa, "Compras", "Mercadorias que você comprou e quanto custou cada uma", onCompras)
             CartaoGrande(Icones.Etiqueta, "Preço de venda", "Descubra por quanto vender sem ter prejuízo", onPrecoDeVenda)
+            CartaoGrande(Icones.Grafico, "Meta e caixa", "Quanto falta para a meta do mês e o que entra e sai nos próximos 30 dias", onMetaCaixa)
         }
     }
 }
