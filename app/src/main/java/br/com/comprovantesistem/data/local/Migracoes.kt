@@ -73,5 +73,12 @@ object Migracoes {
         }
     }
 
-    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6, DE_6_PARA_7)
+    /** 7 -> 8: foto do produto (nome do arquivo guardado no aparelho). Só acrescenta. */
+    val DE_7_PARA_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""ALTER TABLE `produto` ADD COLUMN `foto_arquivo` TEXT""")
+        }
+    }
+
+    val TODAS: Array<Migration> = arrayOf(DE_1_PARA_2, DE_2_PARA_3, DE_3_PARA_4, DE_4_PARA_5, DE_5_PARA_6, DE_6_PARA_7, DE_7_PARA_8)
 }

@@ -68,6 +68,8 @@ data class ProdutoEntity(
     @ColumnInfo(name = "controla_estoque", defaultValue = "0") val controlaEstoque: Boolean = false,
     @ColumnInfo(name = "estoque_milli", defaultValue = "0") val estoqueMilli: Long = 0,
     @ColumnInfo(name = "estoque_minimo_milli", defaultValue = "0") val estoqueMinimoMilli: Long = 0,
+    /** Nome do arquivo da foto dentro da pasta "fotos" do app (null = sem foto). */
+    @ColumnInfo(name = "foto_arquivo") val fotoArquivo: String? = null,
 ) {
     /** Estoque abaixo do mínimo (ou zerado/negativo) em produto que controla estoque. */
     fun estoqueBaixo(): Boolean = controlaEstoque && estoqueMilli <= maxOf(estoqueMinimoMilli, 0L)

@@ -44,6 +44,10 @@ class ProdutoRepository @Inject constructor(
 
     suspend fun obter(id: String): ProdutoEntity? = dao.obter(id)
 
+    fun ativos(): Flow<List<ProdutoEntity>> = dao.listarAtivos()
+
+    suspend fun definirFoto(id: String, arquivo: String?) = dao.definirFoto(id, arquivo)
+
     suspend fun salvar(form: ProdutoForm): ResultadoSalvarProduto {
         val erros = mutableMapOf<String, String>()
         val nome = form.nome.trim()

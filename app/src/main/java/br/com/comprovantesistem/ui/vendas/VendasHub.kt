@@ -136,6 +136,7 @@ fun VendasHubScreen(
                             LinhaSimples(
                                 p.nomeCompleto(),
                                 "Vende por ${Dinheiro.formatar(p.precoCent)}" + (if (p.custoCent > 0) " · custo ${Dinheiro.formatar(p.custoCent)}" else "") + " · ${p.unidade}" + textoEstoque(p) + if (p.ativo) "" else " · inativo",
+                                leading = { br.com.comprovantesistem.ui.produtos.MiniaturaProduto(p.fotoArquivo, 48.dp) },
                             ) { onAbrirProduto(p.id) }
                         }
                     }
@@ -183,11 +184,14 @@ private fun LinhaVenda(v: VendaListagem, s: SituacaoVenda?, aoClicar: () -> Unit
 }
 
 @Composable
-private fun LinhaSimples(titulo: String, detalhe: String, aoClicar: () -> Unit) {
+private fun LinhaSimples(titulo: String, detalhe: String, leading: (@Composable () -> Unit)? = null, aoClicar: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable { aoClicar() }) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(titulo, style = MaterialTheme.typography.titleSmall)
-            Text(detalhe, style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            leading?.invoke()
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(titulo, style = MaterialTheme.typography.titleSmall)
+                Text(detalhe, style = MaterialTheme.typography.bodySmall, color = Cores.TextoSecundario)
+            }
         }
     }
 }

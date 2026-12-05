@@ -80,6 +80,9 @@ interface ProdutoDao {
     @Query("SELECT * FROM produto WHERE id = :id")
     suspend fun obter(id: String): ProdutoEntity?
 
+    @Query("UPDATE produto SET foto_arquivo = :foto WHERE id = :id")
+    suspend fun definirFoto(id: String, foto: String?)
+
     @Query("SELECT * FROM produto WHERE ativo = 1 ORDER BY nome COLLATE NOCASE")
     fun listarAtivos(): Flow<List<ProdutoEntity>>
 

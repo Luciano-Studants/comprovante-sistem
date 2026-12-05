@@ -56,6 +56,17 @@ fun ProdutoFormScreen(
     var ajustando by remember { mutableStateOf(false) }
     val movimentos by vm.movimentos.collectAsStateWithLifecycle()
     LaunchedEffect(e.salvo) { if (e.salvo) onVoltar() }
+    val contextoFoto = androidx.compose.ui.platform.LocalContext.current
+    val arquivoCamera = remember { java.io.File(java.io.File(contextoFoto.cacheDir, "comprovantes").apply { mkdirs() }, "foto_produto_tmp.jpg") }
+    val avisoFoto = { ok: Boolean ->
+        if (!ok) android.widget.Toast.makeText(contextoFoto, "Não consegui usar essa imagem. Escolha outra foto.", android.widget.Toast.LENGTH_LONG).show()
+    }
+    val galeria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.usarFoto(uri, avisoFoto)
+    }
+    val camera = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok ->
+        if (ok) vm.usarFoto(android.net.Uri.fromFile(arquivoCamera), avisoFoto)
+    }
 
     Tela(if (e.id == null) "Novo produto" else "Editar produto", onVoltar, ajuda = "Cadastre o nome e o preço de venda do produto. O custo aparece quando você registra uma compra.") { padding ->
         Column(
@@ -111,6 +122,21 @@ fun ProdutoFormScreen(
             CampoTexto(e.form.codigo, { v -> vm.alterar { it.copy(codigo = v) } }, "Código (opcional)", e.erros["codigo"])
             CampoTexto(e.form.categoria, { v -> vm.alterar { it.copy(categoria = v) } }, "Categoria (ex.: Vestidos)")
             CampoTexto(e.form.descricao, { v -> vm.alterar { it.copy(descricao = v) } }, "Observações", linhas = 2)
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MiniaturaProduto(if (e.removerFoto) null else e.fotoNome, 96.dp, e.fotoNova)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Foto do produto", style = MaterialTheme.typography.titleSmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { galeria.launch("image/*") }) { Text("Galeria") }
+                            OutlinedButton(onClick = { camera.launch(androidx.core.content.FileProvider.getUriForFile(contextoFoto, contextoFoto.packageName + ".fileprovider", arquivoCamera)) }) { Text("Câmera") }
+                        }
+                        if (e.fotoNova != null || (e.fotoNome != null && !e.removerFoto)) {
+                            androidx.compose.material3.TextButton(onClick = { vm.tirarFoto() }) { Text("Tirar a foto") }
+                        }
+                    }
+                }
+            }
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
