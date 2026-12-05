@@ -31,13 +31,13 @@ sealed interface ResultadoConta {
 
 /** Conversa com o Supabase (login e dados) por HTTPS, sem biblioteca extra. */
 @Singleton
-class ClienteSupabase @Inject constructor(private val sessao: SessaoNuvem) {
+open class ClienteSupabase @Inject constructor(private val sessao: SessaoNuvem) {
     val json = Json { ignoreUnknownKeys = true }
     val url: String = BuildConfig.SUPABASE_URL.trim().trimEnd('/')
     private val chave: String = BuildConfig.SUPABASE_ANON_KEY.trim()
-    val configurado: Boolean get() = url.startsWith("https://") && chave.isNotEmpty()
+    open val configurado: Boolean get() = url.startsWith("https://") && chave.isNotEmpty()
 
-    suspend fun chamar(
+    open suspend fun chamar(
         metodo: String,
         caminho: String,
         corpo: String? = null,
